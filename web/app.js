@@ -1,0 +1,172 @@
+// Ikrar demo page: reads /api/state (recorded evidence + live job state) and runs the live refusal checks.
+// No wallet, no keys. Text comes from locales/{en,ms}.json.
+
+const $ = (s) => document.querySelector(s);
+let dict = {};
+let lang = 'en';
+let state = null;
+let site = {};
+
+function t(key, vars = {}) {
+  const s = dict[key] ?? key;
+  return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+}
+
+function pickLang() {
+  try {
+    const saved = localStorage.getItem('ikrar.lang');
+    if (saved === 'en' || saved === 'ms') return saved;
+  } catch {}
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'ms') return q;
+  return (navigator.language || '').toLowerCase().startsWith('ms') ? 'ms' : site.defaultLang || 'en';
+}
+
+async function loadLang(l) {
+  const r = await fetch(`/locales/${l}.json`);
+  dict = await r.json();
+  lang = l;
+  document.documentElement.lang = l === 'ms' ? 'ms' : 'en';
+  document.title = t('title');
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  try { localStorage.setItem('ikrar.lang', l); } catch {}
+  render();
+}
+
+const qor = (wei) => {
+  const n = Number(BigInt(wei || '0') / 10n ** 12n) / 1e6;
+  return n.toLocaleString(lang === 'ms' ? 'ms-MY' : 'en-US', { maximumFractionDigits: 4 });
+};
+const short = (h) => (h ? `${h.slice(0, 10)}…${h.slice(-6)}` : '');
+const txUrl = (h) => `${state.explorer}/tx/${h}`;
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+
+function renderMeter() {
+  const open = state?.jobs.find((j) => j.label === 'open');
+  const digits = $('#digits');
+  if (!open) return;
+  const wh = Number(open.live?.lastWh ?? open.steps.filter((s) => s.cumulativeWh).at(-1)?.cumulativeWh ?? 0);
+  const target = open.targetWh;
+  const str = String(wh).padStart(5, '0');
+  digits.replaceChildren(...[...str].map((d, i) => el('b', { class: i >= str.length - String(wh).length && wh > 0 ? 'lit' : '' }, d)));
+  digits.setAttribute('aria-hidden', 'true');
+  $('#gauge-fill').style.width = `${Math.min(100, (wh / target) * 100)}%`;
+  $('#meter-text').textContent = `${wh.toLocaleString()} Wh · ${t('meter.caption')}`;
+  $('#meter-target').textContent = t('meter.target', { target: target.toLocaleString() });
+}
+
+function stepRow(s) {
+  const cls = s.step === 'refund' ? 'back' : s.paidWei && s.paidWei !== '0' ? 'paid' : '';
+  const bits = [];
+  if (s.signer && s.step !== 'create') bits.push(t(`signer.${s.signer}`));
+  if (s.cumulativeWh) bits.push(t('step.reading', { wh: s.cumulativeWh.toLocaleString() }));
+  const detail = el('span', { class: 'step-detail' }, bits.join(', ') + (bits.length ? ' · ' : ''), el('a', { href: txUrl(s.evm_tx), rel: 'noopener', target: '_blank' }, `${t('step.tx')} ${short(s.evm_tx)}`));
+  const amount = s.paidWei && s.paidWei !== '0' ? el('span', { class: 'amount' }, ' ' + t('step.paid', { amount: qor(s.paidWei) })) : null;
+  return el('li', { class: cls }, el('span', { class: 'step-name' }, t(`step.${s.step}`)), amount, detail);
+}
+
+function renderJobs() {
+  const box = $('#jobs');
+  if (!state) return;
+  const jobs = state.jobs.filter((j) => j.label !== 'open');
+  box.replaceChildren(...jobs.map((j) => {
+    const stage = j.live?.stage ?? j.finalStage;
+    return el('article', { class: 'job' },
+      el('header', {}, el('h3', {}, t(`job.${j.label}`)), el('span', { class: 'stage' }, t(`stage.${stage}`))),
+      el('p', { class: 'meta' }, `${t('job.deposit')} ${qor(j.depositWei)} QOR · job #${j.id}`),
+      el('ol', { class: 'steps' }, ...j.steps.map(stepRow)));
+  }));
+  const w = state.jobs.find((j) => j.label === 'release')?.windows?.[0];
+  if (w) {
+    const dl = $('#window');
+    const pair = (k, v) => [el('dt', {}, t(k)), el('dd', {}, v)];
+    dl.replaceChildren(
+      ...pair('how.window.targets', el('code', {}, w.allowedTargets.join(', '))),
+      ...pair('how.window.txs', String(w.maxTxs)),
+      ...pair('how.window.value', `${(Number(w.maxValueUqor) / 1e6).toLocaleString()} QOR`),
+      ...pair('how.window.blocks', t('how.window.blocksUnit', { n: w.blocks })),
+    );
+  }
+}
+
+function renderCases() {
+  const ul = $('#cases');
+  const cases = state?.liveCases ?? ['forged', 'replay', 'keyless-party', 'early-refund'];
+  const keep = new Map([...ul.querySelectorAll('.result')].map((r) => [r.dataset.case, r]));
+  ul.replaceChildren(...cases.map((c) => {
+    const result = keep.get(c) ?? el('p', { class: 'result', 'data-case': c, role: 'status' });
+    const btn = el('button', { type: 'button' }, t('cheat.run'));
+    btn.addEventListener('click', () => runCase(c, btn, result));
+    return el('li', { class: 'case' }, el('h3', {}, t(`cheat.${c}`)), el('p', {}, t(`cheat.${c}.how`)), btn, result);
+  }));
+  const ws = state?.probes?.find((p) => p.case === 'wrong-signer');
+  $('#recorded').textContent = ws ? t('cheat.recorded', { reason: ws.reason, block: ws.block }) : '';
+}
+
+async function runCase(c, btn, out) {
+  btn.disabled = true;
+  out.className = 'result';
+  out.textContent = t('cheat.running');
+  try {
+    const r = await fetch(`/api/check/${c}`, { method: 'POST' });
+    const body = await r.json();
+    if (r.status === 429) out.textContent = t('cheat.limited');
+    else if (!r.ok) out.textContent = t('cheat.failed', { error: body.error ?? r.status });
+    else {
+      out.className = 'result refused flash';
+      out.textContent = t('cheat.refused', { reason: body.reason, block: body.block.toLocaleString() });
+    }
+  } catch (e) {
+    out.textContent = t('cheat.failed', { error: String(e.message || e) });
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function render() {
+  renderCases();
+  if (!state) return;
+  renderMeter();
+  renderJobs();
+  const addr = state.contract;
+  if (addr) {
+    $('#contract-link').href = `${state.explorer}/address/${addr}`;
+    $('#contract-addr').textContent = addr;
+  }
+}
+
+async function loadState() {
+  try {
+    const r = await fetch('/api/state');
+    if (!r.ok) throw new Error(String(r.status));
+    state = await r.json();
+    render();
+  } catch {
+    $('#meter-text').textContent = t('meter.error');
+  }
+}
+
+async function main() {
+  site = await (await fetch('/site.json')).json();
+  $('#code-link').href = site.contractSource;
+  $('#repo-link').href = site.repo;
+  $('#audit-link').href = site.audit;
+  if (site.video) {
+    const v = $('#video');
+    v.src = site.video;
+    v.addEventListener('loadedmetadata', () => { $('#video-section').hidden = false; });
+  }
+  $('#lang').addEventListener('click', () => loadLang(lang === 'en' ? 'ms' : 'en'));
+  await loadLang(pickLang());
+  await loadState();
+}
+
+main();

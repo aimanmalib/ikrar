@@ -85,8 +85,7 @@ async function main(cmd: string | undefined): Promise<void> {
     } else if (cmd === 'probes') {
       const at = ev.contract?.address;
       if (!at) throw new Error('deploy first');
-      ev.probes = [];
-      await recordProbes(c, ev, at, a);
+      await recordProbes(c, ev, at, a.homeowner);
     } else throw new Error(`unknown command ${cmd ?? '(none)'}; use accounts | status | setup | deploy | jobs [label] | probes`);
   } finally {
     saveEvidence(evidencePath, ev);

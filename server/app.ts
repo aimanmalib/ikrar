@@ -1,0 +1,181 @@
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { extname, join, normalize, resolve, sep } from 'node:path';
+import type { Hex } from 'viem';
+import { checkCase, jobOf, LIVE_CASES, type CaseName, type Evidence, type IkrarCtx } from '../chain/ikrar.js';
+import { STAGES } from '../chain/message.js';
+
+/**
+ * The demo server: the static page, the recorded evidence with the live state of each job, and the live refusal
+ * checks. It holds no key: every check is an eth_call from a public address, and the forged signature comes from a
+ * fresh key made per request.
+ */
+
+export interface AppOptions {
+  webDir: string;
+  videoDir?: string;
+  evidence: () => Evidence;
+  ctx: IkrarCtx;
+  contract: () => string;
+  /** Live checks per client per minute. */
+  checksPerMinute: number;
+  now?: () => number;
+}
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.vtt': 'text/vtt; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.woff2': 'font/woff2',
+};
+
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'content-security-policy':
+    "default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+};
+
+function json(res: ServerResponse, status: number, body: unknown): void {
+  const text = JSON.stringify(body, (_k, v: unknown) => (typeof v === 'bigint' ? v.toString() : v));
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...SECURITY_HEADERS });
+  res.end(text);
+}
+
+/** Resolve a URL path inside `dir`, or undefined when it escapes it or is not a file. */
+export function safeFile(dir: string, urlPath: string): string | undefined {
+  let p: string;
+  try {
+    p = decodeURIComponent(urlPath.split('?')[0]!);
+  } catch {
+    return undefined;
+  }
+  if (p.includes('\0')) return undefined;
+  const base = resolve(dir);
+  const full = normalize(join(base, p));
+  if (full !== base && !full.startsWith(base + sep)) return undefined;
+  const file = existsSync(full) && statSync(full).isDirectory() ? join(full, 'index.html') : full;
+  return existsSync(file) && statSync(file).isFile() ? file : undefined;
+}
+
+function sendFile(req: IncomingMessage, res: ServerResponse, file: string): void {
+  const type = TYPES[extname(file)] ?? 'application/octet-stream';
+  const size = statSync(file).size;
+  const cache = extname(file) === '.html' ? 'no-cache' : 'public, max-age=300';
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+  if (range && (range[1] || range[2])) {
+    let start = range[1] ? Number(range[1]) : size - Number(range[2]);
+    let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+    start = Math.max(0, start);
+    end = Math.min(size - 1, end);
+    if (start > end) {
+      res.writeHead(416, { 'content-range': `bytes */${size}` });
+      res.end();
+      return;
+    }
+    res.writeHead(206, { 'content-type': type, 'content-length': end - start + 1, 'content-range': `bytes ${start}-${end}/${size}`, 'accept-ranges': 'bytes', 'cache-control': cache, ...SECURITY_HEADERS });
+    if (req.method === 'HEAD') return void res.end();
+    createReadStream(file, { start, end }).pipe(res);
+    return;
+  }
+  res.writeHead(200, { 'content-type': type, 'content-length': size, 'accept-ranges': 'bytes', 'cache-control': cache, ...SECURITY_HEADERS });
+  if (req.method === 'HEAD') return void res.end();
+  createReadStream(file).pipe(res);
+}
+
+/** Client key for the rate limit: the first X-Forwarded-For hop set by the reverse proxy, else the socket. */
+export function clientKey(req: IncomingMessage): string {
+  const xff = req.headers['x-forwarded-for'];
+  const first = (Array.isArray(xff) ? xff[0] : xff)?.split(',')[0]?.trim();
+  return first || req.socket.remoteAddress || '?';
+}
+
+export function createApp(o: AppOptions) {
+  const now = o.now ?? Date.now;
+  const hits = new Map<string, number[]>();
+  let stateCache: { at: number; body: unknown } | undefined;
+
+  function allow(key: string): boolean {
+    const t = now();
+    const list = (hits.get(key) ?? []).filter((x) => t - x < 60_000);
+    if (list.length >= o.checksPerMinute) {
+      hits.set(key, list);
+      return false;
+    }
+    list.push(t);
+    hits.set(key, list);
+    if (hits.size > 5000) hits.clear();
+    return true;
+  }
+
+  async function state(): Promise<unknown> {
+    if (stateCache && now() - stateCache.at < 15_000) return stateCache.body;
+    const ev = o.evidence();
+    const at = o.contract() as Hex;
+    const from = (ev.accounts.homeowner?.evm ?? at) as Hex;
+    const jobs = await Promise.all(
+      ev.jobs.map(async (j) => {
+        let live: Record<string, unknown> | null = null;
+        if (at && j.id !== '') {
+          try {
+            const v = await jobOf(o.ctx, at, from, BigInt(j.id));
+            live = { stage: STAGES[v.stage], paid: v.paid.toString(), refunded: v.refunded.toString(), lastWh: v.lastWh.toString(), nonce: v.nonce, deadline: v.deadline.toString() };
+          } catch {
+            live = null;
+          }
+        }
+        return { ...j, live };
+      }),
+    );
+    const { usedSignature: _drop, ...rest } = ev;
+    const body = { contract: at, explorer: o.ctx.config.explorer, ...rest, jobs, liveCases: LIVE_CASES, readAt: new Date(now()).toISOString() };
+    stateCache = { at: now(), body };
+    return body;
+  }
+
+  return async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const url = new URL(req.url ?? '/', 'http://x');
+    try {
+      if (url.pathname === '/healthz') return json(res, 200, { ok: true });
+      if (url.pathname === '/api/state' && req.method === 'GET') return json(res, 200, await state());
+      if (url.pathname.startsWith('/api/check/') && req.method === 'POST') {
+        const kase = url.pathname.slice('/api/check/'.length) as CaseName;
+        if (!(LIVE_CASES as readonly string[]).includes(kase)) return json(res, 404, { error: 'unknown check' });
+        if (!allow(clientKey(req))) return json(res, 429, { error: 'too many checks; wait a minute' });
+        const at = o.contract();
+        if (!at) return json(res, 503, { error: 'the contract is not deployed yet' });
+        const started = now();
+        const rec = await checkCase(o.ctx, o.evidence(), at as Hex, kase);
+        return json(res, 200, { ...rec, refused: true, ms: now() - started, at: new Date(now()).toISOString() });
+      }
+      if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'not found' });
+      if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'method not allowed' });
+      if (o.videoDir && url.pathname.startsWith('/video/')) {
+        const f = safeFile(o.videoDir, url.pathname.slice('/video'.length));
+        if (f) return sendFile(req, res, f);
+      }
+      const f = safeFile(o.webDir, url.pathname);
+      if (f) return sendFile(req, res, f);
+      const index = safeFile(o.webDir, '/index.html');
+      if (index && !extname(url.pathname)) return sendFile(req, res, index);
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
+      res.end('not found');
+    } catch (e) {
+      const msg = e instanceof Error ? e.message.split('\n')[0]! : String(e);
+      json(res, 502, { error: msg.slice(0, 300) });
+    }
+  };
+}
+
+export function readJson<T>(path: string): T {
+  return JSON.parse(readFileSync(path, 'utf8')) as T;
+}

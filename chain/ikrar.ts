@@ -273,25 +273,64 @@ export async function probe(ctx: IkrarCtx, at: Hex, from: Hex, fn: string, args:
   return { reason, block };
 }
 
-/** The refusals the page also runs live, recorded once against the open job. */
-export async function recordProbes(ctx: IkrarCtx, ev: Evidence, at: Hex, p: Parties & { keyless: Actor }): Promise<void> {
+export const LIVE_CASES = ['forged', 'replay', 'keyless-party', 'early-refund'] as const;
+export const ALL_CASES = ['forged', 'replay', 'wrong-signer', 'keyless-party', 'early-refund'] as const;
+export type CaseName = (typeof ALL_CASES)[number];
+
+const WHAT: Record<CaseName, string> = {
+  forged: "a meter reading signed with an ML-DSA-87 key that is not the meter's registered key",
+  replay: "the installer's real M1 signature, already used on chain, sent again as a meter reading",
+  'wrong-signer': "a meter reading signed by the homeowner's registered key instead of the meter's",
+  'keyless-party': 'a new job naming an installer account with no registered ML-DSA-87 key',
+  'early-refund': 'closing the open job before its deadline',
+};
+
+/**
+ * Run one refusal against the open job with eth_call, from the homeowner's address. Needs no key except for
+ * `wrong-signer`, which signs with the homeowner's real key and so runs only from the setup.
+ */
+export async function checkCase(ctx: IkrarCtx, ev: Evidence, at: Hex, kase: CaseName, homeowner?: Actor): Promise<ProbeRecord> {
   const open = ev.jobs.find((j) => j.label === 'open');
-  if (!open || !ev.usedSignature) throw new Error('run the open job first');
+  const acc = ev.accounts;
+  if (!open || !ev.usedSignature || !acc.homeowner || !acc.meter || !acc.keyless) throw new Error('the open job is not recorded yet');
+  const from = acc.homeowner.evm as Hex;
   const id = BigInt(open.id);
-  const job = await jobOf(ctx, at, p.homeowner.evm, id);
+  const job = await jobOf(ctx, at, from, id);
   const wh = job.lastWh + 100n;
   const readAt = await ctx.evm.timestamp();
-  const msg = milestoneMessage({ chainId: ctx.config.evmId, contract: at, jobId: id, action: 'Production', signer: p.meter.evm, nonce: job.nonce, cumulativeWh: wh, readAt });
-  const rows: [string, string, Hex, string, unknown[], string, bigint?][] = [
-    ['forged', 'a meter reading signed with an ML-DSA-87 key that is not the meter\'s registered key', p.homeowner.evm, 'reportProduction', [id, wh, readAt, forgedSignature(msg)], 'BadSignature'],
-    ['replay', 'the installer\'s real M1 signature, already used on chain, sent again as a meter reading', p.homeowner.evm, 'reportProduction', [id, wh, readAt, ev.usedSignature.signature], 'BadSignature'],
-    ['wrong-signer', 'a meter reading signed by the homeowner\'s registered key instead of the meter\'s', p.homeowner.evm, 'reportProduction', [id, wh, readAt, signStep(p.homeowner, msg)], 'BadSignature'],
-    ['keyless-party', 'a new job naming an installer account with no registered ML-DSA-87 key', p.homeowner.evm, 'createJob', [p.keyless.evm, p.meter.evm, 5000n, readAt + 86_400n, 3000, 2000], 'NotQuantumReady', parseEther('0.1')],
-    ['early-refund', 'closing the open job before its deadline', p.homeowner.evm, 'refund', [id], 'NotPastDeadline'],
-  ];
-  for (const [kase, what, from, fn, args, want, value] of rows) {
-    const r = await probe(ctx, at, from, fn, args, want, value ?? 0n);
-    ev.probes.push({ case: kase, what, method: 'eth_call', from, function: fn, jobId: open.id, reason: r.reason, block: r.block });
-    ctx.log(`${kase}: refused with ${r.reason} (eth_call at block ${r.block})`);
+  const msg = milestoneMessage({ chainId: ctx.config.evmId, contract: at, jobId: id, action: 'Production', signer: acc.meter.evm as Hex, nonce: job.nonce, cumulativeWh: wh, readAt });
+  let fn: string;
+  let args: unknown[];
+  let want: string;
+  let value = 0n;
+  switch (kase) {
+    case 'forged':
+      [fn, args, want] = ['reportProduction', [id, wh, readAt, forgedSignature(msg)], 'BadSignature'];
+      break;
+    case 'replay':
+      [fn, args, want] = ['reportProduction', [id, wh, readAt, ev.usedSignature.signature], 'BadSignature'];
+      break;
+    case 'wrong-signer':
+      if (!homeowner) throw new Error('wrong-signer needs the homeowner key; it runs from the setup only');
+      [fn, args, want] = ['reportProduction', [id, wh, readAt, signStep(homeowner, msg)], 'BadSignature'];
+      break;
+    case 'keyless-party':
+      [fn, args, want, value] = ['createJob', [acc.keyless.evm, acc.meter.evm, 5000n, readAt + 86_400n, 3000, 2000], 'NotQuantumReady', parseEther('0.1')];
+      break;
+    case 'early-refund':
+      [fn, args, want] = ['refund', [id], 'NotPastDeadline'];
+      break;
+  }
+  const r = await probe(ctx, at, from, fn, args, want, value);
+  return { case: kase, what: WHAT[kase], method: 'eth_call', from, function: fn, jobId: open.id, reason: r.reason, block: r.block };
+}
+
+/** Record every refusal once, for the README and the page. */
+export async function recordProbes(ctx: IkrarCtx, ev: Evidence, at: Hex, homeowner: Actor): Promise<void> {
+  ev.probes = [];
+  for (const kase of ALL_CASES) {
+    const rec = await checkCase(ctx, ev, at, kase, homeowner);
+    ev.probes.push(rec);
+    ctx.log(`${kase}: refused with ${rec.reason} (eth_call at block ${rec.block})`);
   }
 }

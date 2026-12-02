@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ikrar: pay the solar installer only when the panels produce</title>
+<meta name="description" content="A post-quantum milestone escrow for rooftop solar on the QoreChain testnet. Each payment needs an ML-DSA-87 signature checked on chain.">
+<meta property="og:title" content="Ikrar">
+<meta property="og:description" content="Pay the solar installer only when the panels produce.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="hero.try">Try to cheat it</a>
+<header class="bar">
+  <a class="brand" href="/" aria-label="Ikrar">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="16" rx="2" class="cell"/><path d="M3 17h26M11.7 9v16M20.3 9v16" class="grid"/><circle cx="24" cy="6" r="3" class="sun"/></svg>
+    <span>Ikrar</span>
+  </a>
+  <button class="lang" id="lang" type="button" data-i18n="lang.switch">Bahasa Melayu</button>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-text">
+      <h1 data-i18n="hero.title">Pay the solar installer only when the panels produce.</h1>
+      <p class="lede" data-i18n="hero.lede"></p>
+      <p class="actions">
+        <a class="btn primary" href="#cheat" data-i18n="hero.try">Try to cheat it</a>
+        <a class="btn" id="code-link" href="#" data-i18n="hero.read">Read the code</a>
+      </p>
+    </div>
+    <figure class="meter" aria-live="polite">
+      <div class="meter-face">
+        <div class="digits" id="digits" aria-hidden="true">00000</div>
+        <span class="unit">Wh</span>
+      </div>
+      <div class="gauge"><span id="gauge-fill"></span><i id="gauge-target"></i></div>
+      <figcaption>
+        <span id="meter-text" data-i18n="meter.loading">Reading the chain…</span>
+        <span id="meter-target"></span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="jobs" aria-labelledby="jobs-title">
+    <h2 id="jobs-title" data-i18n="jobs.title">Two jobs that ran on the testnet</h2>
+    <p class="section-lede" data-i18n="jobs.lede"></p>
+    <div class="job-list" id="jobs"></div>
+  </section>
+
+  <section class="cheat" id="cheat" aria-labelledby="cheat-title">
+    <h2 id="cheat-title" data-i18n="cheat.title">Try to cheat it</h2>
+    <p class="section-lede" data-i18n="cheat.lede"></p>
+    <ul class="cases" id="cases"></ul>
+    <p class="recorded" id="recorded"></p>
+  </section>
+
+  <section class="video" id="video-section" hidden>
+    <h2 data-i18n="video.title">Two-minute walkthrough</h2>
+    <video id="video" controls preload="metadata" playsinline></video>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title" data-i18n="how.title">What the chain enforces</h2>
+    <div class="how-grid">
+      <article>
+        <h3 data-i18n="how.pqc.title"></h3>
+        <p data-i18n="how.pqc.body"></p>
+      </article>
+      <article>
+        <h3 data-i18n="how.window.title"></h3>
+        <p data-i18n="how.window.body"></p>
+        <dl class="window" id="window"></dl>
+      </article>
+      <article>
+        <h3 data-i18n="how.money.title"></h3>
+        <p data-i18n="how.money.body"></p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><a id="contract-link" href="#" data-i18n="foot.contract">Ikrar contract on the testnet</a> <code id="contract-addr"></code></p>
+  <p><a id="repo-link" href="#" data-i18n="foot.repo">Source code</a> <a id="audit-link" href="#" data-i18n="foot.audit">QCAI audit notes</a></p>
+  <p data-i18n="foot.testnet"></p>
+  <p data-i18n="foot.built"></p>
+</footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

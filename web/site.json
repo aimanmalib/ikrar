@@ -1,0 +1,7 @@
+{
+  "repo": "https://github.com/aimanmalib/ikrar",
+  "audit": "https://github.com/aimanmalib/ikrar/blob/main/docs/AUDIT.md",
+  "contractSource": "https://github.com/aimanmalib/ikrar/blob/main/contracts/src/Ikrar.sol",
+  "video": "/video/ikrar.mp4",
+  "defaultLang": "en"
+}
