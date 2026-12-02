@@ -1,0 +1,94 @@
+{
+ "enjin": "pakej-juri",
+ "versi": "e30d642d4b43",
+ "masa": "2026-12-02T12:48:44Z",
+ "mp4": "video/demo.mp4",
+ "sha256_mp4": "42bc53bbf177b545de9467b9c0a373baf6d8fcae0b00a574c255e4075f28a8df",
+ "bait_mp4": 8223881,
+ "ukur": {
+  "fail": "video/demo.mp4",
+  "tempoh_video": 76.0,
+  "tempoh_audio": 75.982,
+  "lufs": -16.7,
+  "puncak_dbtp": -1.9,
+  "lebar": 1920,
+  "tinggi": 1080,
+  "semak": {
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "lulus": true
+ },
+ "sebelum": {
+  "lufs": -17.3,
+  "puncak_dbtp": -0.2
+ },
+ "suara": {
+  "penjana": "vp",
+  "id": "Ote1SdIQw1HEueVQdGnX",
+  "model": "eleven_v3",
+  "bahasa": "en",
+  "baris": [
+   {
+    "id": "buka",
+    "sha256": "59e8d50ce5f692a1e36fd93277d379ec5724e161833d79ef4de3bb325ffa0265"
+   },
+   {
+    "id": "apa",
+    "sha256": "35c8015589daff04da8d193c6fad80e6e2eae0dd8f3951266d9a05d363c7d1d5"
+   },
+   {
+    "id": "langkah",
+    "sha256": "b2133c771fb6a1bc156d6904bf3760ee47fba87e6c2309d367d1a567b4a1981b"
+   },
+   {
+    "id": "jalan",
+    "sha256": "04934543631b3a92f0d44f1991160fe92fcfef4743c9c6c40d25f3ab406e8c2a"
+   },
+   {
+    "id": "pulang",
+    "sha256": "d98e67e10631ad0592f5c65e2eb3a0eb1dbb3480088d885f63fe00ba180d5071"
+   },
+   {
+    "id": "tipu",
+    "sha256": "f78ffc024879ddd73d5746d023765aeddd342a68f6dfb74cf6e9f44fc9a7dcae"
+   },
+   {
+    "id": "tetingkap",
+    "sha256": "f574e9f86d86eace0cad3a45b4bf13c01bb71551e612ae80310776212eb067ea"
+   },
+   {
+    "id": "ujian",
+    "sha256": "bf2c579c30b6334afc0778c7a6b92b9af88660c7d32763e17aca9fe78ecc22ff"
+   },
+   {
+    "id": "had",
+    "sha256": "41bbcda8c4ba4112a55361738ac5d4325a08923babf854824085711e8b8b0ec2"
+   },
+   {
+    "id": "tutup",
+    "sha256": "7d70d3d0a9870cca813164fafc0f25d137fbac19ba44061a3793a4be714ce218"
+   }
+  ]
+ },
+ "hyperframes": "0.9.52",
+ "filem": {
+  "fail": "video/filem.json",
+  "sha256": "b418b02288de35342c6b5d64a56df98039d2e8b349770a449bf03f4b93ca6a32"
+ },
+ "tema": {
+  "fail": [],
+  "token": {
+   "latar": "sandaran",
+   "dakwat": "sandaran",
+   "aksen": "sandaran",
+   "lembut": "sandaran",
+   "garis": "sandaran",
+   "fon_teks": "sandaran",
+   "fon_paparan": "sandaran",
+   "fon_mono": "sandaran"
+  },
+  "fon_dibuang": []
+ }
+}

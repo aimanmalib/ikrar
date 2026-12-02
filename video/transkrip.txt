@@ -1,0 +1,13 @@
+[  0.0-  5.0] A solar installer is paid upfront before anyone knows if the panels produce.
+[  5.0- 11.0] Ikra hosts the homeowner's deposit in a contract on the core chain testnet and pays it in 3 steps.
+[ 11.0- 17.0] The installer signs M1, the homeowner signs M2, the meter signs a reading for M3.
+[ 17.0- 24.2] Every signature is MLDSA87. Checked on chain by PQC Verify.
+[ 24.2- 32.2] This job ran on the testnet. The meter reached 5040 Watt hours above the 5000 target and the rest was released.
+[ 32.2- 37.9] This one missed its deadline. Anyone could close it and 1.4 core went back to the homeowner.
+[ 37.9- 43.2] Now try to cheat it. A 4 meter signature, bad signature, a replayed one, bad signature.
+[ 43.2- 47.0] An installer with no post quantum key, not quantum ready.
+[ 47.0- 52.7] Every call goes through a scoped EVM window. One target, a transaction count, a value cap.
+[ 52.7- 58.3] The chain refused a transfer to any other address. Foundry unit, fast and invariant test,
+[ 58.3- 62.4] check that nothing pays twice and payouts never exceed the deposit.
+[ 62.4- 69.1] The core chain AIOD scored it 82. Each of its 5 findings is answered with a test or a reason.
+[ 70.0- 74.3] (tail pass) ... Ikrar, try it without the wallet at ikrar.sasateguh.com

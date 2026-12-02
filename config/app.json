@@ -1,4 +1,12 @@
 {
   "contract": "0x333d6dd1d4df71977235e646d073993f37e6a607",
-  "checksPerMinute": 12
+  "checksPerMinute": 12,
+  "video": {
+    "path": "video/ikrar.mp4",
+    "bytes": 8223881,
+    "sha256": "42bc53bbf177b545de9467b9c0a373baf6d8fcae0b00a574c255e4075f28a8df",
+    "seconds": 76.0,
+    "lufs": -16.7,
+    "renderedFrom": "video/index.tmpl via video/rakam.mjs"
+  }
 }
