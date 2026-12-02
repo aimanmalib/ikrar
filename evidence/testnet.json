@@ -427,6 +427,13 @@
       "amountQor": "0.3",
       "tx": "46F1691FC4FB8A02A4BDC0ACD19A88C614AA321CE6F20C3A8809FC13F0727B25",
       "height": 11152554
+    },
+    {
+      "to": "demo-homeowner",
+      "address": "qor1hgzewqz52le0nr3fr2ynpewpdwhmexkdnwdx22",
+      "amountQor": "15",
+      "tx": "E009AFAD2E60BD41A143BBD7DA6ABCD83943FEFE491513B171446C7BC9FFBC79",
+      "height": 11155917
     }
   ],
   "practice": {

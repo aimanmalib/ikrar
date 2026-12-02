@@ -235,8 +235,8 @@ async function startRun() {
     const r = await fetch('/api/run', { method: 'POST' });
     const body = await r.json();
     if (!r.ok) {
-      $('#run-status').className = 'run-status failed';
-      $('#run-status').textContent = body.error ?? String(r.status);
+      $('#run-status').className = 'run-status' + (body.code ? '' : ' failed');
+      $('#run-status').textContent = body.code ? t(`run.pause.${body.code}`) : (body.error ?? String(r.status));
       btn.disabled = false;
       return;
     }

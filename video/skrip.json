@@ -40,8 +40,8 @@
   },
   {
    "id": "tetingkap",
-   "sari": "Every call goes through a scoped EVM window: one target, a transaction count, a value cap. The chain refused a transfer to any other address.",
-   "baca": "Every call goes through a scoped E V M window: one target, a transaction count, a value cap. The chain refused a transfer to any other address."
+   "sari": "Every call goes through a scoped EVM window: one target, a transaction count, a value cap. The chain refused a transfer to another address.",
+   "baca": "Every call goes through a scoped E V M window: one target, a transaction count, a value cap. The chain refused a transfer to another address."
   },
   {
    "id": "ujian",

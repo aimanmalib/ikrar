@@ -126,5 +126,11 @@
   "verify.accepted": "diterima (tidak dijangka)",
   "verify.summary": "{ok} daripada {n} tandatangan sah terhadap kunci di rantai; kesemua {n} salinan yang diubah ditolak. Disemak dalam {ms} ms dalam pelayar ini.",
   "verify.failed": "Semakan tidak dapat dijalankan ({error}).",
-  "job.number": "kerja #{id}"
+  "job.number": "kerja #{id}",
+  "run.pause.day": "Larian langsung hari ini sudah habis. Ia bermula semula pada 00:00 UTC; kerja yang direkod di bawah menunjukkan setiap langkah.",
+  "run.pause.hour": "Anda sudah memakai larian jam ini dari alamat anda. Cuba lagi nanti; kerja yang direkod di bawah menunjukkan setiap langkah.",
+  "run.pause.low": "Larian langsung dijeda sementara akaun demo ditambah QOR ujian. Kerja yang direkod di bawah menunjukkan setiap langkah.",
+  "run.pause.off": "Larian langsung dimatikan buat masa ini. Kerja yang direkod di bawah menunjukkan setiap langkah.",
+  "run.pause.setup": "Larian langsung belum disediakan di pelayan ini. Kerja yang direkod di bawah menunjukkan setiap langkah.",
+  "run.pause.contract": "Kontrak belum dideploy."
 }

@@ -12,7 +12,7 @@
     "step": 350000
   },
   "perIpPerHour": 3,
-  "perDay": 30,
+  "perDay": 10,
   "floorQor": "2",
   "keepRuns": 20,
   "accounts": {

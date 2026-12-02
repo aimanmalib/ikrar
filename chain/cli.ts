@@ -118,6 +118,16 @@ async function main(cmd: string | undefined): Promise<void> {
         if (t) (ev as unknown as { demoFunding?: unknown[] }).demoFunding = [...((ev as unknown as { demoFunding?: unknown[] }).demoFunding ?? []), { to: `demo-${r}`, address: dp[r].cosmos, amountQor: d.funding[`${r}Qor`], tx: t.tx, height: t.height }];
         await registerKey(c, dp[r]);
       }
+    } else if (cmd === 'demo-topup') {
+      // Move QOR from the project homeowner to the demo homeowner, for the judging period.
+      const amount = process.argv[3];
+      if (!amount) throw new Error('usage: demo-topup <QOR>');
+      const dp = await demoParties(demoFile, demoCfg());
+      const { send } = await import('./actor.js');
+      const msg = { typeUrl: '/cosmos.bank.v1beta1.MsgSend', value: { fromAddress: a.homeowner.cosmos, toAddress: dp.homeowner.cosmos, amount: [{ denom: cfg.denom, amount: String(Math.round(Number(amount) * 1e6)) }] } };
+      const t = await send(c, a.homeowner, [msg], 'send', false);
+      log(`sent ${amount} QOR to the demo homeowner ${dp.homeowner.cosmos}: ${t.tx}`);
+      (ev as unknown as { demoFunding?: unknown[] }).demoFunding = [...((ev as unknown as { demoFunding?: unknown[] }).demoFunding ?? []), { to: 'demo-homeowner', address: dp.homeowner.cosmos, amountQor: amount, tx: t.tx, height: t.height }];
     } else if (cmd === 'demo-run') {
       const at = ev.contract?.address;
       if (!at) throw new Error('deploy first');

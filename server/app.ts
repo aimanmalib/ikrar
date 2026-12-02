@@ -185,7 +185,7 @@ export function createApp(o: AppOptions) {
       if (url.pathname === '/api/run' && req.method === 'POST') {
         if (!o.runner) return json(res, 503, { error: 'the run button is not available on this server' });
         const r = await o.runner.start(clientKey(req));
-        return r.ok ? json(res, r.joined ? 200 : 202, { run: r.run, joined: r.joined }) : json(res, r.status, { error: r.error });
+        return r.ok ? json(res, r.joined ? 200 : 202, { run: r.run, joined: r.joined }) : json(res, r.status, { error: r.error, code: r.code });
       }
       if (url.pathname === '/api/run' && req.method === 'GET') {
         if (!o.runner) return json(res, 200, { available: false, reason: 'not available', running: null, recent: [] });

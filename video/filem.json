@@ -1,6 +1,6 @@
 {
  "_nota": "Nilai filem Ikrar: masa mula setiap baris suara (saat, dari tempoh mp3 vp), had sari kata, teks {{kunci}}. Lepas ubah: python3 -P -E ~/hackathon/pakej video bina ~/ikrar",
- "tempoh": 97.3,
+ "tempoh": 96.8,
  "sari": {
   "maks_perkataan": 7,
   "tanpa": [
@@ -46,15 +46,15 @@
   },
   {
    "id": "ujian",
-   "mula": 76.21
+   "mula": 75.66
   },
   {
    "id": "had",
-   "mula": 82.7
+   "mula": 82.15
   },
   {
    "id": "tutup",
-   "mula": 91.27
+   "mula": 90.72
   }
  ],
  "teks": {
@@ -81,12 +81,12 @@
   "t_semak": "59.62",
   "d_semak": "7.29",
   "t_tetingkap": "66.91",
-  "d_tetingkap": "9.2",
-  "t_ujian": "76.11",
+  "d_tetingkap": "8.65",
+  "t_ujian": "75.56",
   "d_ujian": "6.49",
-  "t_had": "82.6",
+  "t_had": "82.05",
   "d_had": "8.57",
-  "t_tutup": "91.17",
-  "d_tutup": "6.13"
+  "t_tutup": "90.62",
+  "d_tutup": "6.18"
  }
 }

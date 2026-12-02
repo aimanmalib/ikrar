@@ -37,7 +37,7 @@ export interface RunnerDeps {
 
 export type StartResult =
   | { ok: true; run: Run; joined: boolean }
-  | { ok: false; status: 403 | 429 | 503; error: string };
+  | { ok: false; status: 403 | 429 | 503; error: string; code: 'off' | 'setup' | 'contract' | 'day' | 'hour' | 'low' };
 
 export function createRunner(d: RunnerDeps) {
   const now = d.now ?? Date.now;
@@ -48,18 +48,19 @@ export function createRunner(d: RunnerDeps) {
   let parties: Promise<DemoParties> | undefined;
   let current: Run | undefined;
 
-  const available = (): string | undefined => {
+  const unavailable = (): { code: 'off' | 'setup' | 'contract'; error: string } | undefined => {
     const c = d.cfg();
-    if (!c.enabled) return 'the run button is switched off';
-    if (!d.accountsFile || !existsSync(d.accountsFile)) return 'the demo accounts are not set up on this server';
-    if (!d.contract()) return 'the contract is not deployed yet';
+    if (!c.enabled) return { code: 'off', error: 'the run button is switched off' };
+    if (!d.accountsFile || !existsSync(d.accountsFile)) return { code: 'setup', error: 'the demo accounts are not set up on this server' };
+    if (!d.contract()) return { code: 'contract', error: 'the contract is not deployed yet' };
     return undefined;
   };
+  const available = () => unavailable()?.error;
 
   async function start(client: string): Promise<StartResult> {
     if (current?.status === 'running') return { ok: true, run: current, joined: true };
-    const off = available();
-    if (off) return { ok: false, status: 503, error: off };
+    const off = unavailable();
+    if (off) return { ok: false, status: 503, ...off };
     const c = d.cfg();
     const t = now();
     const today = new Date(t).toISOString().slice(0, 10);
@@ -67,14 +68,14 @@ export function createRunner(d: RunnerDeps) {
       day = today;
       dayCount = 0;
     }
-    if (dayCount >= c.perDay) return { ok: false, status: 429, error: `today's ${c.perDay} runs are used; the recorded jobs above still show every step` };
+    if (dayCount >= c.perDay) return { ok: false, status: 429, code: 'day', error: `today's ${c.perDay} runs are used; the recorded jobs below still show every step` };
     const mine = (perIp.get(client) ?? []).filter((x) => t - x < 3_600_000);
-    if (mine.length >= c.perIpPerHour) return { ok: false, status: 429, error: `${c.perIpPerHour} runs per hour from one address; try again later` };
+    if (mine.length >= c.perIpPerHour) return { ok: false, status: 429, code: 'hour', error: `${c.perIpPerHour} runs per hour from one address; try again later` };
     parties ??= d.parties(d.accountsFile!, c);
     const p = await parties;
     const floor = BigInt(Math.round(Number(c.floorQor) * 1e6));
     const bal = await d.balance(p.homeowner.cosmos);
-    if (bal < floor + parseEther(c.depositQor) / 10n ** 12n) return { ok: false, status: 503, error: 'the demo account is low on test QOR; the recorded jobs above still show every step' };
+    if (bal < floor + parseEther(c.depositQor) / 10n ** 12n) return { ok: false, status: 503, code: 'low', error: 'the demo account is low on test QOR; the recorded jobs below still show every step' };
 
     mine.push(t);
     perIp.set(client, mine);

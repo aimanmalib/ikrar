@@ -126,5 +126,11 @@
   "verify.accepted": "accepted (unexpected)",
   "verify.summary": "{ok} of {n} signatures are valid against the keys on chain; all {n} altered copies were rejected. Checked in {ms} ms in this browser.",
   "verify.failed": "Could not run the check ({error}).",
-  "job.number": "job #{id}"
+  "job.number": "job #{id}",
+  "run.pause.day": "Today's live runs are used up. They start again at 00:00 UTC; the recorded jobs below show every step.",
+  "run.pause.hour": "You have used this hour's runs from your address. Try again later; the recorded jobs below show every step.",
+  "run.pause.low": "Live runs are paused while the demo account is topped up with test QOR. The recorded jobs below show every step.",
+  "run.pause.off": "Live runs are switched off for now. The recorded jobs below show every step.",
+  "run.pause.setup": "Live runs are not set up on this server. The recorded jobs below show every step.",
+  "run.pause.contract": "The contract is not deployed yet."
 }

@@ -65,7 +65,7 @@ describe('run a job now', () => {
     expect((await r.start('1.1.1.1')).ok).toBe(true);
     await release();
     const over = await r.start('3.3.3.3');
-    expect(over.ok === false && over.status === 429 && /today/.test(over.error)).toBe(true);
+    expect(over.ok === false && over.status === 429 && over.code === 'day').toBe(true);
     tick(24 * 3_600_000);
     expect((await r.start('3.3.3.3')).ok).toBe(true);
   });
@@ -74,7 +74,7 @@ describe('run a job now', () => {
     const off = await setup({ enabled: false }).r.start('1.1.1.1');
     expect(off.ok === false && off.status === 503).toBe(true);
     const low = await setup({}, 2_000_000n).r.start('1.1.1.1');
-    expect(low.ok === false && low.status === 503 && /low/.test(low.error)).toBe(true);
+    expect(low.ok === false && low.status === 503 && low.code === 'low').toBe(true);
   });
 
   it('reports a failed run with the first line of the error only', async () => {
