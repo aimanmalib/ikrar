@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -67,7 +68,29 @@ export function safeFile(dir: string, urlPath: string): string | undefined {
   return existsSync(file) && statSync(file).isFile() ? file : undefined;
 }
 
+/**
+ * The page with its script and stylesheet URLs carrying a content hash. A CDN in front may keep .js and .css for hours
+ * whatever Cache-Control says, so a new deploy must change their URLs.
+ */
+export function versionedIndex(file: string): string {
+  const dir = resolve(file, '..');
+  let html = readFileSync(file, 'utf8');
+  for (const asset of ['app.js', 'styles.css']) {
+    const p = join(dir, asset);
+    if (!existsSync(p)) continue;
+    const v = createHash('sha256').update(readFileSync(p)).digest('hex').slice(0, 10);
+    html = html.replaceAll(`"/${asset}"`, `"/${asset}?v=${v}"`);
+  }
+  return html;
+}
+
 function sendFile(req: IncomingMessage, res: ServerResponse, file: string): void {
+  if (file.endsWith('index.html')) {
+    const body = Buffer.from(versionedIndex(file));
+    res.writeHead(200, { 'content-type': TYPES['.html']!, 'content-length': body.length, 'cache-control': 'no-cache, no-transform', ...SECURITY_HEADERS });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return;
+  }
   const type = TYPES[extname(file)] ?? 'application/octet-stream';
   const size = statSync(file).size;
   const cache = extname(file) === '.html' ? 'no-cache, no-transform' : 'public, max-age=300';

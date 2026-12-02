@@ -92,3 +92,15 @@ describe('state', () => {
     expect((body.deployment as { evm_tx: string }).evm_tx).toBe('0x2');
   });
 });
+
+describe('versioned assets', () => {
+  it('adds a content hash to the script and stylesheet URLs of the page', async () => {
+    writeFileSync(join(dir, 'web/index.html'), '<link href="/styles.css"><script src="/app.js"></script>');
+    writeFileSync(join(dir, 'web/app.js'), 'one');
+    const a = await (await fetch(base + '/')).text();
+    writeFileSync(join(dir, 'web/app.js'), 'two');
+    const b = await (await fetch(base + '/')).text();
+    expect(a).toMatch(/\/app\.js\?v=[0-9a-f]{10}/);
+    expect(a).not.toBe(b);
+  });
+});
