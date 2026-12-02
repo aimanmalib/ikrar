@@ -3,5 +3,11 @@
   "audit": "https://github.com/aimanmalib/ikrar/blob/main/docs/AUDIT.md",
   "contractSource": "https://github.com/aimanmalib/ikrar/blob/main/contracts/src/Ikrar.sol",
   "video": "/video/ikrar.mp4",
-  "defaultLang": "en"
+  "defaultLang": "en",
+  "hostile": {
+    "total": 575,
+    "accepted": 0,
+    "evidence": "https://github.com/aimanmalib/ikrar/blob/main/evidence/adversarial-20261202.json",
+    "hourly": "https://github.com/aimanmalib/ikrar/actions/workflows/hostile.yml"
+  }
 }

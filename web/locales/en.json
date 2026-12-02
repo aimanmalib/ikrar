@@ -137,5 +137,8 @@
   "steal.window-open.why": "Why: opening an EVM window is a Native transaction, and this account's transactions need the hybrid signature.",
   "steal.evm-refund.why": "Why: this account's only EVM window (Ikrar only, one transaction) is used up. Opening another needs the hybrid signature (attempt 2), and inside any window refund() before the deadline reverts NotPastDeadline.",
   "steal.pq-key-replace.why": "Why: a key change on an account that already has an ML-DSA-87 key needs a signature from that key.",
-  "steal.native": "The chain's own message:"
+  "steal.native": "The chain's own message:",
+  "hostile.line": "{n} hostile calls against the live contract, {acc} accepted. A GitHub Actions job repeats a batch every hour until judging ends (eth_call simulations, nothing sent).",
+  "hostile.evidence": "Evidence",
+  "hostile.hourly": "Hourly runs"
 }

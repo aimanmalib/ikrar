@@ -143,3 +143,4 @@ section { padding-block: 48px; }
 .attempts code { display: block; color: var(--muted); margin-top: 4px; font-size: 0.82rem; white-space: normal; }
 .attempts .why { margin: 4px 0 0; font-size: 0.95rem; }
 .attempts .native { display: block; margin-top: 6px; color: var(--muted); font-size: 0.8rem; }
+.hostile { max-width: 70ch; margin-top: 10px; font-size: 0.95rem; }

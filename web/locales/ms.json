@@ -137,5 +137,8 @@
   "steal.window-open.why": "Kenapa: membuka tetingkap EVM ialah transaksi Native, dan transaksi akaun ini memerlukan tandatangan hibrid.",
   "steal.evm-refund.why": "Kenapa: satu-satunya tetingkap EVM akaun ini (Ikrar sahaja, satu transaksi) sudah dipakai. Membuka yang lain memerlukan tandatangan hibrid (cubaan 2), dan dalam mana-mana tetingkap refund() sebelum tarikh akhir revert NotPastDeadline.",
   "steal.pq-key-replace.why": "Kenapa: menukar kunci pada akaun yang sudah ada kunci ML-DSA-87 memerlukan tandatangan dari kunci itu.",
-  "steal.native": "Mesej asal rantai (dalam bahasa Inggeris):"
+  "steal.native": "Mesej asal rantai (dalam bahasa Inggeris):",
+  "hostile.line": "{n} panggilan bermusuh terhadap kontrak hidup, {acc} diterima. Kerja GitHub Actions mengulang satu kumpulan setiap jam hingga penjurian tamat (simulasi eth_call, tiada apa dihantar).",
+  "hostile.evidence": "Bukti",
+  "hostile.hourly": "Larian setiap jam"
 }

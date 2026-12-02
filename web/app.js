@@ -128,6 +128,10 @@ function renderCases() {
     paintCase(c, result, why);
     return el('li', { class: 'case' }, el('h3', {}, t(`cheat.${c}`)), el('p', {}, t(`cheat.${c}.how`)), btn, result, why);
   }));
+  const h = site.hostile;
+  if (h) $('#hostile').replaceChildren(el('b', {}, t('hostile.line', { n: h.total.toLocaleString(), acc: h.accepted })), ' ',
+    el('a', { href: h.evidence, rel: 'noopener', target: '_blank' }, t('hostile.evidence')), ' · ',
+    el('a', { href: h.hourly, rel: 'noopener', target: '_blank' }, t('hostile.hourly')));
   const ws = state?.probes?.find((p) => p.case === 'wrong-signer');
   $('#recorded').textContent = ws ? t('cheat.recorded', { reason: ws.reason, block: ws.block.toLocaleString() }) : '';
 }

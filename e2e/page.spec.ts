@@ -16,6 +16,7 @@ test('the page shows the jobs from the chain and a cheat attempt is refused', as
   await forged.getByRole('button').click();
   await expect(forged.locator('.result')).toContainText('BadSignature', { timeout: 45_000 });
   await expect(forged.locator('.why')).toContainText('pqcVerify');
+  await expect(page.locator('#hostile')).toContainText('575 hostile calls against the live contract, 0 accepted');
 
   const m1 = page.locator('.case').nth(3);
   await m1.getByRole('button').click();
