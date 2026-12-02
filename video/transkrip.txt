@@ -1,13 +1,26 @@
-[  0.0-  5.0] A solar installer is paid upfront before anyone knows if the panels produce.
-[  5.0- 11.0] Ikra hosts the homeowner's deposit in a contract on the core chain testnet and pays it in 3 steps.
-[ 11.0- 17.0] The installer signs M1, the homeowner signs M2, the meter signs a reading for M3.
-[ 17.0- 24.2] Every signature is MLDSA87. Checked on chain by PQC Verify.
-[ 24.2- 32.2] This job ran on the testnet. The meter reached 5040 Watt hours above the 5000 target and the rest was released.
-[ 32.2- 37.9] This one missed its deadline. Anyone could close it and 1.4 core went back to the homeowner.
-[ 37.9- 43.2] Now try to cheat it. A 4 meter signature, bad signature, a replayed one, bad signature.
-[ 43.2- 47.0] An installer with no post quantum key, not quantum ready.
-[ 47.0- 52.7] Every call goes through a scoped EVM window. One target, a transaction count, a value cap.
-[ 52.7- 58.3] The chain refused a transfer to any other address. Foundry unit, fast and invariant test,
-[ 58.3- 62.4] check that nothing pays twice and payouts never exceed the deposit.
-[ 62.4- 69.1] The core chain AIOD scored it 82. Each of its 5 findings is answered with a test or a reason.
-[ 70.0- 74.3] (tail pass) ... Ikrar, try it without the wallet at ikrar.sasateguh.com
+[  0.0-  5.0] A solar installer is paid upfront, before anyone knows if the panels produce.
+[  5.0- 11.2] IKRA hosts the homeowner's deposit in a contract on the Corechain Testnet and pays it in 3 steps.
+[ 11.2- 17.4] The installer signs M1, the homeowner signs M2, the meter signs a reading for M3.
+[ 17.4- 21.6] Every signature is MLDSA87.
+[ 21.6- 24.4] Checked on-chain by PQC Verify.
+[ 24.4- 25.6] Try it yourself.
+[ 25.6- 27.2] Press Run a job now.
+[ 27.2- 33.4] The page opens a scope window, locks a deposit, and M1, M2, and the meter reading land one by one,
+[ 33.4- 35.4] until the job is released.
+[ 35.4- 37.0] This one missed its deadline.
+[ 37.0- 41.2] Anyone could close it, and 1.4 core went back to the homeowner.
+[ 41.2- 42.4] Now, try to cheat it.
+[ 42.4- 47.2] A forged meter signature, bad signature, a real reading sent again, bad reading.
+[ 47.2- 51.2] An installer with no post-quantum key, not quantum ready.
+[ 51.2- 55.6] Now, steal it with the homeowner's classical key, the one a quantum computer could recover.
+[ 55.6- 56.6] Four tries.
+[ 56.6- 59.6] The chain diffuses everyone and nothing moves.
+[ 59.6- 64.4] Your browser can check every signature again with Corechain's PQC package.
+[ 64.4- 67.0] Change one byte and it fails.
+[ 67.0- 70.0] Every call goes through a scoped EVM window.
+[ 70.0- 72.8] One target, a transaction count, a value cap.
+[ 72.8- 76.2] The chain refuses to transfer to any other address.
+[ 76.2- 82.6] Foundry unit, fast and invariant test, check that nothing pays twice and payouts never exceed the deposit.
+[ 82.6- 87.6] The Corechain AI audit ran twice, 82, then 78 on the same code.
+[ 87.6- 91.2] Every finding is answered with a test or a reason.
+[ 91.2- 95.6] Ikrar, try it without a wallet at ikrar.sasatagoe.com

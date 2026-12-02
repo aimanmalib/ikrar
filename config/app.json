@@ -3,10 +3,11 @@
   "checksPerMinute": 12,
   "video": {
     "path": "video/ikrar.mp4",
-    "bytes": 8223881,
-    "sha256": "42bc53bbf177b545de9467b9c0a373baf6d8fcae0b00a574c255e4075f28a8df",
-    "seconds": 76.0,
+    "bytes": 12242331,
+    "sha256": "a0d20f838c9bb7f46b765219e717b21c321038ac583be286c9b33586d729df8a",
+    "seconds": 97.3,
     "lufs": -16.7,
-    "renderedFrom": "video/index.tmpl via video/rakam.mjs"
+    "renderedFrom": "video/index.tmpl via video/rakam.mjs",
+    "fromCommit": "fca9a0c"
   }
 }

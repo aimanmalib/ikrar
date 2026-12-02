@@ -1,9 +1,19 @@
 {
-  "at": "2026-12-02T11:48:14.751Z",
+  "at": "2026-12-02T15:20:22.894Z",
   "base": "https://ikrar.sasateguh.com",
-  "refusals": [
-    "Refused by the contract: BadSignature, at block 11,144,833",
-    "Refused by the contract: BadSignature, at block 11,144,835",
-    "Refused by the contract: NotQuantumReady, at block 11,144,836"
+  "run": "Released. Job #9 paid the installer in full, through 5 transactions.",
+  "runTx": [
+    "https://explore.qore.network/tx/10EB7886BF5A3A060C90068B4CC003776BF2BB3E2F74542C9AEFE18B01597509?network=testnet",
+    "https://explore.qore.network/tx/0xecefe64af24ae7f267edbb443f48043fd52721404abad16c78ba6c47e422ee5b?network=testnet",
+    "https://explore.qore.network/tx/0xdb5e3b56a8cd879feda7f26aeeca1375da5ae65ec23952fbed37efb298f436e8?network=testnet",
+    "https://explore.qore.network/tx/0x1f1b18913488742bdef8cbde21c494af621a2b6877657d252d7323199561796f?network=testnet",
+    "https://explore.qore.network/tx/0xaf58e4739793ca1697e6cd84413736ff2e937a81d208a4eddc903c489e8ba99a?network=testnet"
+  ],
+  "steal": "Nothing moved. Before and after: balance 0.143 QOR, job #6 Deposit locked, post-quantum key still the owner's.",
+  "verify": "8 of 8 signatures are valid against the keys on chain; all 8 altered copies were rejected. Checked in 500 ms in this browser.",
+  "cheat": [
+    "Refused by the contract: BadSignature, at block 11,153,548",
+    "Refused by the contract: BadReading, at block 11,153,549",
+    "Refused by the contract: NotQuantumReady, at block 11,153,550"
   ]
 }

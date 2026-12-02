@@ -15,9 +15,9 @@
    "baca": "The installer signs M1. The homeowner signs M2. The meter signs a reading for M3. Every signature is M L D S A eighty-seven, checked on chain by P Q C verify."
   },
   {
-   "id": "jalan",
-   "sari": "This job ran on the testnet. The meter reached 5,040 watt-hours, above the 5,000 target, and the rest was released.",
-   "baca": "This job ran on the testnet. The meter reached five thousand and forty watt-hours, above the five thousand target, and the rest was released."
+   "id": "run",
+   "sari": "Try it yourself. Press Run a job now. The page opens a scoped window, locks a deposit, and M1, M2 and the meter reading land one by one, until the job is released.",
+   "baca": "Try it yourself. Press Run a job now. The page opens a scoped window, locks a deposit, and M 1, M 2 and the meter reading land one by one, until the job is released."
   },
   {
    "id": "pulang",
@@ -26,8 +26,17 @@
   },
   {
    "id": "tipu",
-   "sari": "Now try to cheat it. A forged meter signature: BadSignature. A replayed one: BadSignature. An installer with no post-quantum key: NotQuantumReady.",
-   "baca": "Now try to cheat it. A forged meter signature: bad signature. A replayed one: bad signature. An installer with no post-quantum key: not quantum ready."
+   "sari": "Now try to cheat it. A forged meter signature: BadSignature. A real reading sent again: BadReading. An installer with no post-quantum key: NotQuantumReady.",
+   "baca": "Now try to cheat it. A forged meter signature: bad signature. A real reading sent again: bad reading. An installer with no post-quantum key: not quantum ready."
+  },
+  {
+   "id": "curi",
+   "sari": "Now steal it with the homeowner's classical key, the one a quantum computer could recover. Four tries. The chain refuses every one, and nothing moves."
+  },
+  {
+   "id": "semak",
+   "sari": "Your browser can check every signature again with QoreChain's pqc package. Change one byte, and it fails.",
+   "baca": "Your browser can check every signature again, with QoreChain's P Q C package. Change one byte, and it fails."
   },
   {
    "id": "tetingkap",
@@ -40,8 +49,8 @@
   },
   {
    "id": "had",
-   "sari": "The QoreChain AI audit scored it 82. Each of its five findings is answered with a test or a reason.",
-   "baca": "The QoreChain A I audit scored it eighty-two. Each of its five findings is answered with a test, or a reason."
+   "sari": "The QoreChain AI audit ran twice: 82, then 78 on the same code. Every finding is answered with a test or a reason.",
+   "baca": "The QoreChain A I audit ran twice: eighty-two, then seventy-eight on the same code. Every finding is answered with a test, or a reason."
   },
   {
    "id": "tutup",

@@ -1,18 +1,61 @@
 {
  "_nota": "Nilai filem Ikrar: masa mula setiap baris suara (saat, dari tempoh mp3 vp), had sari kata, teks {{kunci}}. Lepas ubah: python3 -P -E ~/hackathon/pakej video bina ~/ikrar",
- "tempoh": 76,
- "sari": {"maks_perkataan": 7, "tanpa": ["tutup"]},
+ "tempoh": 97.3,
+ "sari": {
+  "maks_perkataan": 7,
+  "tanpa": [
+   "tutup"
+  ]
+ },
  "suara": [
-  {"id": "buka", "mula": 0.3},
-  {"id": "apa", "mula": 5.0},
-  {"id": "langkah", "mula": 11.1},
-  {"id": "jalan", "mula": 24.3},
-  {"id": "pulang", "mula": 32.3},
-  {"id": "tipu", "mula": 38.0},
-  {"id": "tetingkap", "mula": 47.0},
-  {"id": "ujian", "mula": 56.1},
-  {"id": "had", "mula": 62.5},
-  {"id": "tutup", "mula": 69.9}
+  {
+   "id": "buka",
+   "mula": 0.3
+  },
+  {
+   "id": "apa",
+   "mula": 5.19
+  },
+  {
+   "id": "langkah",
+   "mula": 11.44
+  },
+  {
+   "id": "run",
+   "mula": 24.72
+  },
+  {
+   "id": "pulang",
+   "mula": 35.43
+  },
+  {
+   "id": "tipu",
+   "mula": 41.21
+  },
+  {
+   "id": "curi",
+   "mula": 51.14
+  },
+  {
+   "id": "semak",
+   "mula": 59.72
+  },
+  {
+   "id": "tetingkap",
+   "mula": 67.01
+  },
+  {
+   "id": "ujian",
+   "mula": 76.21
+  },
+  {
+   "id": "had",
+   "mula": 82.7
+  },
+  {
+   "id": "tutup",
+   "mula": 91.27
+  }
  ],
  "teks": {
   "tajuk": "Ikrar",
@@ -20,6 +63,30 @@
   "url": "ikrar.sasateguh.com",
   "label_ai": "Narration: AI clone of the author's own voice (ElevenLabs). Every screen is the live site on the QoreChain testnet.",
   "kontrak": "0x333d…a607",
-  "window_err": "the EVM authorisation window for qor14cvw… does not admit this transaction: the window does not list 0x55121A6F…"
+  "window_err": "the EVM authorisation window for qor14cvw… does not admit this transaction: the window does not list 0x55121A6F…",
+  "t_buka": "0",
+  "d_buka": "5.09",
+  "t_apa": "5.09",
+  "d_apa": "6.25",
+  "t_langkah": "11.34",
+  "d_langkah": "13.28",
+  "t_run": "24.62",
+  "d_run": "10.71",
+  "t_pulang": "35.33",
+  "d_pulang": "5.78",
+  "t_tipu": "41.11",
+  "d_tipu": "9.93",
+  "t_curi": "51.04",
+  "d_curi": "8.58",
+  "t_semak": "59.62",
+  "d_semak": "7.29",
+  "t_tetingkap": "66.91",
+  "d_tetingkap": "9.2",
+  "t_ujian": "76.11",
+  "d_ujian": "6.49",
+  "t_had": "82.6",
+  "d_had": "8.57",
+  "t_tutup": "91.17",
+  "d_tutup": "6.13"
  }
 }

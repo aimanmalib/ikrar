@@ -34,13 +34,13 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
-      <div id="s1" class="clip scene" data-start="0" data-duration="4.9" data-track-index="1" data-track-kind="graphics">
+      <div id="s1" class="clip scene" data-start="{{t_buka}}" data-duration="{{d_buka}}" data-track-index="1" data-track-kind="graphics">
         <div class="pad"><div id="s1t" class="big">Paid up front.<br>Panels? Nobody knows yet.</div></div>
       </div>
-      <div id="s2" class="clip scene" data-start="4.9" data-duration="6.1" data-track-index="1" data-track-kind="graphics">
+      <div id="s2" class="clip scene" data-start="{{t_apa}}" data-duration="{{d_apa}}" data-track-index="1" data-track-kind="graphics">
         <div id="s2f" class="frame" style="left:160px;top:60px;width:1600px"><img src="assets/shots/hero.png" alt=""></div>
       </div>
-      <div id="s3" class="clip scene" data-start="11.0" data-duration="13.2" data-track-index="1" data-track-kind="graphics">
+      <div id="s3" class="clip scene" data-start="{{t_langkah}}" data-duration="{{d_langkah}}" data-track-index="1" data-track-kind="graphics">
         <div class="pad">
           <div id="r1" class="row"><b>1</b>M1 installed<span>signed by the installer · 30%</span></div>
           <div id="r2" class="row"><b>2</b>M2 commissioned<span>signed by the homeowner · 20%</span></div>
@@ -48,44 +48,52 @@
           <div id="chips" style="margin-top:30px"><span class="chip">ML-DSA-87</span><span class="chip">pqcKeyStatus 0x…0a02</span><span class="chip">pqcVerify 0x…0a01</span></div>
         </div>
       </div>
-      <div id="s4" class="clip scene" data-start="24.2" data-duration="7.9" data-track-index="1" data-track-kind="graphics">
-        <div class="side"><div class="mid">Job 0: released</div><p class="note" style="margin-top:24px">5,040 Wh against a 5,000 Wh target. Every row is a testnet transaction.</p></div>
-        <div id="s4f" class="frame" style="left:760px;top:70px;width:900px"><img src="assets/shots/job-release.png" alt=""></div>
+      <div id="s4" class="clip scene" data-start="{{t_run}}" data-duration="{{d_run}}" data-track-index="1" data-track-kind="graphics">
+        <div class="side"><div class="mid">Run a job now</div><p class="note" style="margin-top:24px">One press on the live site. Five testnet transactions, about 40 seconds.</p></div>
+        <div id="s4f" class="frame" style="left:740px;top:90px;width:1060px"><img src="assets/shots/run.png" alt=""></div>
       </div>
-      <div id="s5" class="clip scene" data-start="32.1" data-duration="5.8" data-track-index="1" data-track-kind="graphics">
+      <div id="s5" class="clip scene" data-start="{{t_pulang}}" data-duration="{{d_pulang}}" data-track-index="1" data-track-kind="graphics">
         <div class="side"><div class="mid">Job 1: refunded</div><p class="note" style="margin-top:24px">The deadline passed with no production. 1.4 QOR went back.</p></div>
         <div id="s5f" class="frame" style="left:760px;top:70px;width:900px"><img src="assets/shots/job-refund.png" alt=""></div>
       </div>
-      <div id="s6" class="clip scene" data-start="37.9" data-duration="9.0" data-track-index="1" data-track-kind="graphics">
-        <div id="s6f" class="frame" style="left:110px;top:90px;width:1700px"><img src="assets/shots/cheat.png" alt=""></div>
+      <div id="s6" class="clip scene" data-start="{{t_tipu}}" data-duration="{{d_tipu}}" data-track-index="1" data-track-kind="graphics">
+        <div id="s6f" class="frame" style="left:360px;top:40px;width:1200px"><img src="assets/shots/cheat.png" alt=""></div>
       </div>
-      <div id="s7" class="clip scene" data-start="46.9" data-duration="9.1" data-track-index="1" data-track-kind="graphics">
-        <div id="s7f" class="frame" style="left:150px;top:80px;width:560px"><img src="assets/shots/window.png" alt=""></div>
+      <div id="s7" class="clip scene" data-start="{{t_curi}}" data-duration="{{d_curi}}" data-track-index="1" data-track-kind="graphics">
+        <div class="side" style="top:240px"><div class="mid">Steal it with the classical key</div><p class="note" style="margin-top:24px">The server holds only the practice homeowner's secp256k1 key. Four tries. The chain refuses all four.</p></div>
+        <div id="s7f" class="frame" style="left:760px;top:60px;width:1040px"><img src="assets/shots/steal.png" alt=""></div>
+      </div>
+      <div id="s8" class="clip scene" data-start="{{t_semak}}" data-duration="{{d_semak}}" data-track-index="1" data-track-kind="graphics">
+        <div class="side" style="top:260px"><div class="mid">Check it in your browser</div><p class="note" style="margin-top:24px">@qorechain/pqc verifies every recorded signature against the key on chain.</p></div>
+        <div id="s8f" class="frame" style="left:760px;top:60px;width:1040px"><img src="assets/shots/verify.png" alt=""></div>
+      </div>
+      <div id="s9" class="clip scene" data-start="{{t_tetingkap}}" data-duration="{{d_tetingkap}}" data-track-index="1" data-track-kind="graphics">
+        <div id="s9f" class="frame" style="left:150px;top:80px;width:560px"><img src="assets/shots/window.png" alt=""></div>
         <div style="position:absolute;left:800px;top:250px;right:140px">
           <div class="mid">The chain said no</div>
-          <p id="s7q" class="note refused" style="margin-top:34px;font-size:38px">“{{window_err}}”</p>
+          <p id="s9q" class="note refused" style="margin-top:34px;font-size:38px">“{{window_err}}”</p>
           <p class="note" style="margin-top:30px">A 0.01 QOR transfer outside the scope, refused before any contract ran.</p>
         </div>
       </div>
-      <div id="s8" class="clip scene" data-start="56.0" data-duration="6.4" data-track-index="1" data-track-kind="graphics">
+      <div id="s10" class="clip scene" data-start="{{t_ujian}}" data-duration="{{d_ujian}}" data-track-index="1" data-track-kind="graphics">
         <div class="term"><span class="pr">$</span> bash scripts/gerbang-ujian.sh
 == forge test (unit, fuzz, invariant)
 <span class="ok">[PASS]</span> testFuzz_paidPlusRefundedEqualsDeposit (runs: 512)
-<span class="ok">[PASS]</span> test_replayedSignatureIsRefused()
+<span class="ok">[PASS]</span> test_qcai1_reentrantInstallerCannotReenterAnyEntryPoint()
 <span class="ok">[PASS]</span> invariant_conservation
 <span class="ok">[PASS]</span> invariant_forgedNeverAccepted
 <span class="ok">[PASS]</span> invariant_perJob
 29 tests passed, 0 failed, 0 skipped
 <span class="ok">gate: OK</span></div>
       </div>
-      <div id="s9" class="clip scene" data-start="62.4" data-duration="7.4" data-track-index="1" data-track-kind="graphics">
-        <div class="pad"><div id="s9n" class="big" style="font-size:260px;color:var(--panel)">82</div><div class="mid" style="margin-top:20px">QCAI stage 1 security score</div><p class="note" style="margin-top:20px">5 findings, each answered in docs/AUDIT.md with a test or a reason.</p></div>
+      <div id="s11" class="clip scene" data-start="{{t_had}}" data-duration="{{d_had}}" data-track-index="1" data-track-kind="graphics">
+        <div class="pad"><div id="s11n" class="big" style="font-size:220px;color:var(--panel)">82 · 78</div><div class="mid" style="margin-top:20px">QCAI security score, stage 1 and stage 2</div><p class="note" style="margin-top:20px">Same source both times. Every finding answered in docs/AUDIT.md with a test or a reason.</p></div>
       </div>
-      <div id="s10" class="clip scene" data-start="69.8" data-duration="6.2" data-track-index="1" data-track-kind="graphics">
+      <div id="s12" class="clip scene" data-start="{{t_tutup}}" data-duration="{{d_tutup}}" data-track-index="1" data-track-kind="graphics">
         <div class="pad">
-          <div id="s10t" class="big" style="color:var(--panel)">{{tajuk}}</div>
+          <div id="s12t" class="big" style="color:var(--panel)">{{tajuk}}</div>
           <div class="mid" style="margin-top:24px;max-width:1500px">{{slogan}}</div>
-          <div id="s10u" style="margin-top:44px;font:650 52px/1 var(--f);color:var(--ink)">{{url}}</div>
+          <div id="s12u" style="margin-top:44px;font:650 52px/1 var(--f);color:var(--ink)">{{url}}</div>
           <p class="note" style="position:absolute;bottom:150px;font-size:26px">{{label_ai}}</p>
         </div>
       </div>
@@ -96,19 +104,22 @@
     </div>
     <script>
       window.__timelines = window.__timelines || {};
+      const T = (x) => +x;
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#s1t", { y: 20 }, { y: 0, duration: 0.6, ease: "expo.out" }, 0);
-      tl.fromTo("#s2f", { scale: 1 }, { scale: 1.06, duration: 6, ease: "none", transformOrigin: "70% 30%" }, 4.9);
-      tl.fromTo("#r1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, 11.1);
-      tl.fromTo("#r2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, 13.0);
-      tl.fromTo("#r3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, 15.2);
-      tl.fromTo("#chips", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 18.6);
-      tl.fromTo("#s4f", { y: 40 }, { y: -40, duration: 7.9, ease: "none" }, 24.2);
-      tl.fromTo("#s6f", { scale: 1 }, { scale: 1.04, duration: 9, ease: "none", transformOrigin: "20% 30%" }, 37.9);
-      tl.fromTo("#s7q", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 50.5);
-      tl.fromTo("#s9n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 62.5);
-      tl.fromTo("#s10t", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 69.9);
-      tl.fromTo("#s10u", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 70.6);
+      tl.fromTo("#s2f", { scale: 1 }, { scale: 1.06, duration: T("{{d_apa}}"), ease: "none", transformOrigin: "70% 30%" }, T("{{t_apa}}"));
+      tl.fromTo("#r1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, T("{{t_langkah}}") + 0.1);
+      tl.fromTo("#r2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, T("{{t_langkah}}") + 2.0);
+      tl.fromTo("#r3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, T("{{t_langkah}}") + 4.2);
+      tl.fromTo("#chips", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{t_langkah}}") + 7.6);
+      tl.fromTo("#s4f", { y: 40 }, { y: -60, duration: T("{{d_run}}"), ease: "none" }, T("{{t_run}}"));
+      tl.fromTo("#s6f", { y: 0 }, { y: -400, duration: T("{{d_tipu}}"), ease: "none" }, T("{{t_tipu}}"));
+      tl.fromTo("#s7f", { y: 0 }, { y: -80, duration: T("{{d_curi}}"), ease: "none" }, T("{{t_curi}}"));
+      tl.fromTo("#s8f", { y: 0 }, { y: -160, duration: T("{{d_semak}}"), ease: "none" }, T("{{t_semak}}"));
+      tl.fromTo("#s9q", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{t_tetingkap}}") + 3.5);
+      tl.fromTo("#s11n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, T("{{t_had}}") + 0.1);
+      tl.fromTo("#s12t", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, T("{{t_tutup}}") + 0.1);
+      tl.fromTo("#s12u", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{t_tutup}}") + 0.7);
       document.querySelectorAll(".cap span").forEach((s) => {
         const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
         tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
