@@ -1,0 +1,24 @@
+# Ikrar demo: one Node container behind the host's reverse proxy. No published port, no keys inside.
+# Run through deploy/deploy.sh, which sources deploy/hos.env (host values, not tracked) first.
+name: ikrar
+services:
+  ikrar:
+    image: ikrar:${IKRAR_TAG:-latest}
+    container_name: ikrar
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      TZ: UTC
+      IKRAR_VIDEO_DIR: /srv/video
+    volumes:
+      # The demo video: a host folder, read-only, outside the image.
+      - ${IKRAR_VIDEO_DIR:?set IKRAR_VIDEO_DIR in deploy/hos.env}:/srv/video:ro
+    cpus: 0.5
+    mem_limit: 256m
+    networks: [proxy]
+
+networks:
+  proxy:
+    name: ${IKRAR_NETWORK:?set IKRAR_NETWORK in deploy/hos.env}
+    external: true

@@ -15,3 +15,6 @@ contracts/broadcast/
 dist/
 test-results/
 playwright-report/
+deploy/hos.env
+deploy/CURRENT_TAG
+deploy/PREVIOUS_TAG

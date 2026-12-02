@@ -4,7 +4,9 @@
   "type": "module",
   "license": "Apache-2.0",
   "description": "Pay the solar installer only when the panels produce: a post-quantum milestone escrow on the QoreChain testnet.",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "accounts": "tsx chain/cli.ts accounts",
     "chain": "tsx chain/cli.ts",
@@ -23,5 +25,6 @@
     "@types/node": "22.20.5",
     "typescript": "7.0.2",
     "vitest": "5.1.1"
-  }
+  },
+  "packageManager": "pnpm@12.9.1"
 }

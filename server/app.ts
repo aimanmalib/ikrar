@@ -70,7 +70,7 @@ export function safeFile(dir: string, urlPath: string): string | undefined {
 function sendFile(req: IncomingMessage, res: ServerResponse, file: string): void {
   const type = TYPES[extname(file)] ?? 'application/octet-stream';
   const size = statSync(file).size;
-  const cache = extname(file) === '.html' ? 'no-cache' : 'public, max-age=300';
+  const cache = extname(file) === '.html' ? 'no-cache, no-transform' : 'public, max-age=300';
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
   if (range && (range[1] || range[2])) {
     let start = range[1] ? Number(range[1]) : size - Number(range[2]);
