@@ -26,7 +26,7 @@ post-quantum signature (ML-DSA-87, NIST FIPS 204) that the contract checks itsel
 
 The shares, the target and the deadline are set per job (`config/jobs.json` for the testnet runs). The meter is the
 part that matters: the last and largest payment depends on energy the panels really produced, signed by a device key
-that a stolen ECDSA key cannot imitate.
+that a stolen classical (secp256k1) key cannot imitate.
 
 I built Ikrar for Build Before Q-Day: The QoreChain Developer Fest, in the Post-Quantum dApp category.
 
@@ -172,6 +172,12 @@ fest entry, Sisir, and is credited below.
 ## Licence
 
 [Apache License 2.0](LICENSE). Copyright 2026 Aiman Malib.
+
+## Work with Sasa Teguh
+
+I built this project. I run [Sasa Teguh](https://sasateguh.com), a studio in Malaysia that builds websites found on Google and in AI answers, and sets up systems like this one for businesses.
+
+[Book a call](https://sasateguh.com/book) · hello@sasateguh.com · [More from Sasa Teguh](https://github.com/sasateguh)
 
 ## Bahasa Melayu
 

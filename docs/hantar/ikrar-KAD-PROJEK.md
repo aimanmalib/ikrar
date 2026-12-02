@@ -99,4 +99,4 @@ qor1aycxuwp6zszxsd2xm2ymgm3ctsfdsa99w5r26u
 
 JANGAN tanda: Cross-VM, QoreSeal, Smart accounts, Test tokens, AMM pools, Sign In With QoreChain, Asset Kit, QoreX integrations.
 
-**Special awards**: AI-native: **ya** · Regional: **Malaysia (Asia-Pacific)** · Quantum Campus: **TIDAK**.
+**Special awards**: AI-native: **ya** · Regional: **Malaysia (Asia-Pacific)** · Quantum Campus: **YA** (pemilik pelajar berdaftar IUC; KEMAS KINI 13:15 UTC taklimat).
