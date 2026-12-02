@@ -68,3 +68,12 @@ test('the classical key alone cannot take the deposit', async ({ page }, info) =
   await expect(page.locator('#steal-attempts')).toContainText('hybrid');
   await page.locator('#steal').screenshot({ path: `test-results/shots/${info.project.name}-steal.png` });
 });
+
+test('every recorded signature checks again in the browser with @qorechain/pqc, and an altered copy fails', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/?lang=en#verify');
+  await page.locator('#verify-btn').click();
+  await expect(page.locator('#verify-status')).toContainText(/(\d+) of \1 signatures are valid/, { timeout: 60_000 });
+  await expect(page.locator('#verify-list .verdict.ok')).toHaveCount(await page.locator('#verify-list li').count());
+  await expect(page.locator('#verify-list')).not.toContainText('unexpected');
+});

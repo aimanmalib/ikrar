@@ -40,6 +40,7 @@ step "forge test (unit, fuzz, invariant)"
 grep -E "Suite result|tests passed" "$tmp/t.log"
 grep -q "0 failed, 0 skipped" "$tmp/t.log" || fail "forge skipped or failed tests"
 
+step "web/vendor/pqc.js matches @qorechain/pqc"; node scripts/build-pqc.mjs >/dev/null && git diff --quiet -- web/vendor/pqc.js || fail "web/vendor/pqc.js is stale: run node scripts/build-pqc.mjs and commit"
 step "typecheck"; pnpm -s typecheck
 step "vitest"; pnpm -s test
 

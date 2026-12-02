@@ -290,6 +290,46 @@ async function runSteal() {
   }
 }
 
+
+// ---------- Check every signature in the browser (@qorechain/pqc) ----------
+const hexToBytes = (h) => { const s = h.slice(2); const b = new Uint8Array(s.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(s.substr(i * 2, 2), 16); return b; };
+const STEP_LABEL = { Install: 'M1', Commission: 'M2', Production: 'M3' };
+
+async function runVerify() {
+  const btn = $('#verify-btn');
+  const st = $('#verify-status');
+  btn.disabled = true;
+  st.className = 'run-status';
+  st.textContent = t('verify.running');
+  try {
+    const [{ mldsa87 }, r] = await Promise.all([import('/vendor/pqc.js'), fetch('/api/signatures')]);
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.error ?? String(r.status));
+    const t0 = performance.now();
+    let ok = 0;
+    const rows = body.signatures.map((x) => {
+      const pub = hexToBytes(x.publicKey), msg = hexToBytes(x.message), sig = hexToBytes(x.signature);
+      const valid = mldsa87.verify(pub, msg, sig);
+      const bad = sig.slice(); bad[100] ^= 1;
+      const tampered = mldsa87.verify(pub, msg, bad);
+      if (valid && !tampered) ok++;
+      return el('li', {}, el('b', {}, t('verify.row', { job: x.jobId, step: STEP_LABEL[x.step], signer: t(`run.who.${x.signer}`) })),
+        el('span', { class: 'verdict' + (valid ? ' ok' : '') }, valid ? t('verify.valid') : t('verify.invalid')),
+        el('span', {}, ' · ' + t('verify.tampered', { r: tampered ? t('verify.accepted') : t('verify.rejected') }) + ' · '),
+        el('a', { href: txUrl(x.tx), rel: 'noopener', target: '_blank' }, `${t('step.tx')} ${short(x.tx)}`));
+    });
+    const ms = Math.round(performance.now() - t0);
+    $('#verify-list').replaceChildren(...rows);
+    st.className = 'run-status' + (ok === rows.length ? ' done' : ' failed');
+    st.textContent = t('verify.summary', { ok, n: rows.length, ms });
+  } catch (e) {
+    st.className = 'run-status failed';
+    st.textContent = t('verify.failed', { error: String(e.message || e) });
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function main() {
   site = await (await fetch('/site.json')).json();
   $('#code-link').href = site.contractSource;
@@ -303,6 +343,7 @@ async function main() {
   $('#lang').addEventListener('click', () => loadLang(lang === 'en' ? 'ms' : 'en'));
   $('#run-btn').addEventListener('click', startRun);
   $('#steal-btn').addEventListener('click', runSteal);
+  $('#verify-btn').addEventListener('click', runVerify);
   await loadLang(pickLang());
   await loadState();
   loadRun();

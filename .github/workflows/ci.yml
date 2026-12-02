@@ -22,3 +22,5 @@ jobs:
           package-manager-cache: false
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: bash scripts/gerbang-ujian.sh
+      - name: QoreScan CBOM (inventory, cannot fail the build)
+        run: bash scripts/cbom.sh "$RUNNER_TEMP/cbom.json" || echo "qorescan could not reach the testnet or the site"

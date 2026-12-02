@@ -7,6 +7,7 @@ import { checkCase, jobOf, LIVE_CASES, type CaseName, type Evidence, type IkrarC
 import { STAGES } from '../chain/message.js';
 import type { Runner } from './run.js';
 import type { StealResult } from '../chain/steal.js';
+import { recordedSignatures, type SignatureItem } from './signatures.js';
 
 /**
  * The demo server: the static page, the recorded evidence with the live state of each job, and the live refusal
@@ -134,6 +135,7 @@ export function createApp(o: AppOptions) {
   const hits = new Map<string, number[]>();
   let stateCache: { at: number; body: unknown } | undefined;
   const stealHits = new Map<string, number[]>();
+  let sigCache: Promise<SignatureItem[]> | undefined;
   let stealing = false;
 
   function allow(key: string): boolean {
@@ -192,6 +194,15 @@ export function createApp(o: AppOptions) {
       if (url.pathname.startsWith('/api/run/') && req.method === 'GET') {
         const run = o.runner?.get(url.pathname.slice('/api/run/'.length));
         return run ? json(res, 200, run) : json(res, 404, { error: 'unknown run' });
+      }
+      if (url.pathname === '/api/signatures' && req.method === 'GET') {
+        const at = o.contract();
+        if (!at) return json(res, 503, { error: 'the contract is not deployed yet' });
+        sigCache ??= recordedSignatures(o.ctx, o.evidence(), at as Hex).catch((e: unknown) => {
+          sigCache = undefined;
+          throw e;
+        });
+        return json(res, 200, { signatures: await sigCache });
       }
       if (url.pathname === '/api/steal' && req.method === 'POST') {
         if (!o.steal) return json(res, 503, { error: 'the drill is not available on this server' });

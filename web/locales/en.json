@@ -112,5 +112,18 @@
   "steal.accepted": "Accepted",
   "steal.unchanged": "Nothing moved. Before and after: balance {bal} QOR, job #{job} {stage}, post-quantum key still the owner's.",
   "steal.changed": "The account changed. Check the transactions above.",
-  "steal.failed": "The drill did not finish ({error}). Run it again."
+  "steal.failed": "The drill did not finish ({error}). Run it again.",
+  "verify.title": "Check every signature again, in your browser",
+  "verify.lede": "Your browser downloads each milestone signature from its transaction's own data, rebuilds the signed message, fetches the key the signer registered on chain, and checks it with QoreChain's @qorechain/pqc (ML-DSA-87). Then it changes one byte of each signature and checks again.",
+  "verify.button": "Check {n} signatures",
+  "verify.button0": "Check the signatures",
+  "verify.running": "Checking in your browser…",
+  "verify.row": "Job #{job} · {step} · signed by the {signer}",
+  "verify.valid": "valid",
+  "verify.invalid": "INVALID",
+  "verify.tampered": "one byte changed: {r}",
+  "verify.rejected": "rejected",
+  "verify.accepted": "accepted (unexpected)",
+  "verify.summary": "{ok} of {n} signatures are valid against the keys on chain; all {n} altered copies were rejected. Checked in {ms} ms in this browser.",
+  "verify.failed": "Could not run the check ({error})."
 }

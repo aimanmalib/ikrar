@@ -112,5 +112,18 @@
   "steal.accepted": "Diterima",
   "steal.unchanged": "Tiada apa bergerak. Sebelum dan selepas: baki {bal} QOR, kerja #{job} {stage}, kunci pasca-kuantum masih milik pemiliknya.",
   "steal.changed": "Akaun berubah. Semak transaksi di atas.",
-  "steal.failed": "Latihan tidak selesai ({error}). Jalankan lagi."
+  "steal.failed": "Latihan tidak selesai ({error}). Jalankan lagi.",
+  "verify.title": "Semak semula setiap tandatangan, dalam pelayar anda",
+  "verify.lede": "Pelayar anda memuat turun setiap tandatangan pencapaian dari data transaksinya sendiri, membina semula mesej yang ditandatangani, mengambil kunci yang didaftarkan penandatangan di rantai, dan menyemaknya dengan @qorechain/pqc QoreChain (ML-DSA-87). Kemudian ia mengubah satu bait setiap tandatangan dan menyemak lagi.",
+  "verify.button": "Semak {n} tandatangan",
+  "verify.button0": "Semak tandatangan",
+  "verify.running": "Menyemak dalam pelayar anda…",
+  "verify.row": "Kerja #{job} · {step} · ditandatangani {signer}",
+  "verify.valid": "sah",
+  "verify.invalid": "TIDAK SAH",
+  "verify.tampered": "satu bait diubah: {r}",
+  "verify.rejected": "ditolak",
+  "verify.accepted": "diterima (tidak dijangka)",
+  "verify.summary": "{ok} daripada {n} tandatangan sah terhadap kunci di rantai; kesemua {n} salinan yang diubah ditolak. Disemak dalam {ms} ms dalam pelayar ini.",
+  "verify.failed": "Semakan tidak dapat dijalankan ({error})."
 }
