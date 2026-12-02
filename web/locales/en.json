@@ -65,5 +65,9 @@
   "foot.audit": "QCAI audit notes",
   "foot.testnet": "QoreChain testnet qorechain-diana. Test QOR has no value.",
   "foot.built": "Built for Build Before Q-Day by a solo builder in Malaysia.",
-  "video.title": "Two-minute walkthrough"
+  "video.title": "Two-minute walkthrough",
+  "step.returned": "{amount} QOR back to the homeowner",
+  "how.window.refused": "The chain refused, before any contract ran:",
+  "how.window.refused.other-target": "a 0.01 QOR transfer to another address",
+  "how.window.refused.over-value-cap": "a 1 QOR deposit, above the value cap"
 }

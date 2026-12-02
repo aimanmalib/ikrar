@@ -65,5 +65,9 @@
   "foot.audit": "Nota audit QCAI",
   "foot.testnet": "Testnet QoreChain qorechain-diana. QOR ujian tiada nilai.",
   "foot.built": "Dibina untuk Build Before Q-Day oleh pembina solo di Malaysia.",
-  "video.title": "Panduan dua minit"
+  "video.title": "Panduan dua minit",
+  "step.returned": "{amount} QOR pulang kepada pemilik rumah",
+  "how.window.refused": "Rantai menolak, sebelum mana-mana kontrak berjalan:",
+  "how.window.refused.other-target": "pindahan 0.01 QOR ke alamat lain",
+  "how.window.refused.over-value-cap": "deposit 1 QOR, melebihi had nilai"
 }

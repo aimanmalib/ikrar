@@ -6,7 +6,7 @@ import { actorFrom, registerKey, topUp, type Actor } from './actor.js';
 import { loadTestnet } from './config.js';
 import { viemLane } from './evm.js';
 import { loadEvidence, saveEvidence } from './evidence.js';
-import { deploy, loadArtifact, recordProbes, runJob, type IkrarCtx, type JobsConfig } from './ikrar.js';
+import { deploy, loadArtifact, recordProbes, runJob, windowRefusals, type IkrarCtx, type JobsConfig } from './ikrar.js';
 import { restLane } from './lane.js';
 
 const root = resolve(import.meta.dirname, '..');
@@ -96,6 +96,10 @@ async function main(cmd: string | undefined): Promise<void> {
       const at = ev.contract?.address;
       if (!at) throw new Error('deploy first');
       await recordProbes(c, ev, at, a.homeowner);
+    } else if (cmd === 'window-refusals') {
+      const at = ev.contract?.address;
+      if (!at) throw new Error('deploy first');
+      await windowRefusals(c, ev, at, a);
     } else throw new Error(`unknown command ${cmd ?? '(none)'}; use accounts | status | setup | deploy | jobs [label] | probes`);
   } finally {
     saveEvidence(evidencePath, ev);

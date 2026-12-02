@@ -82,3 +82,13 @@ describe('server', () => {
     expect((await fetch(base + '/api/check/forged', { method: 'POST' })).status).toBe(503);
   });
 });
+
+describe('state', () => {
+  it('keeps the contract address a string even when the evidence records a deployment', async () => {
+    evidence.contract = { address: '0x1', evm_tx: '0x2', window_tx: 'A', block: 1, gasUsed: 1, codeHash: '0x3' };
+    clock += 120_000;
+    const body = (await (await fetch(base + '/api/state')).json()) as Record<string, unknown>;
+    expect(typeof body.contract).toBe('string');
+    expect((body.deployment as { evm_tx: string }).evm_tx).toBe('0x2');
+  });
+});

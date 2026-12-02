@@ -137,7 +137,8 @@ export function createApp(o: AppOptions) {
       }),
     );
     const { usedSignature: _drop, ...rest } = ev;
-    const body = { contract: at, explorer: o.ctx.config.explorer, ...rest, jobs, liveCases: LIVE_CASES, readAt: new Date(now()).toISOString() };
+    const { contract: deployment, ...others } = rest;
+    const body = { ...others, deployment, contract: at, explorer: o.ctx.config.explorer, jobs, liveCases: LIVE_CASES, readAt: new Date(now()).toISOString() };
     stateCache = { at: now(), body };
     return body;
   }

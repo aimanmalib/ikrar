@@ -120,3 +120,8 @@ section { padding-block: 48px; }
 .foot { border-top: 1px solid var(--line); padding-block: 28px 48px; color: var(--muted); font-size: 0.95rem; }
 .foot p { margin: 6px 0; }
 .foot a + a { margin-left: 16px; }
+.win-refused { margin-top: 16px; font-size: 0.95rem; }
+.win-refused p { margin: 0 0 6px; color: var(--ink); font-weight: 600; }
+.win-refused ul { margin: 0; padding-left: 0; list-style: none; }
+.win-refused li { color: var(--refuse); padding-left: 18px; position: relative; }
+.win-refused li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 2px; background: var(--refuse); }

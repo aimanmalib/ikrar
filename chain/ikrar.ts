@@ -334,3 +334,47 @@ export async function recordProbes(ctx: IkrarCtx, ev: Evidence, at: Hex, homeown
     ctx.log(`${kase}: refused with ${rec.reason} (eth_call at block ${rec.block})`);
   }
 }
+
+export interface WindowRefusal {
+  case: 'other-target' | 'over-value-cap';
+  what: string;
+  window: WindowRecord;
+  to: Hex;
+  valueWei: string;
+  refusedBy: 'chain';
+  error: string;
+}
+
+/**
+ * Show that the chain, not Ikrar, enforces the scoped window: open a window for one small call to Ikrar, then try
+ * (1) a plain QOR transfer to another address and (2) a call to Ikrar that moves more than the window's value cap.
+ * Both must be refused by the node before they reach any contract. Nothing is spent but the window's own fee.
+ */
+export async function windowRefusals(ctx: IkrarCtx, ev: Evidence & { windowRefusals?: WindowRefusal[] }, at: Hex, p: Parties & { keyless: Actor }): Promise<void> {
+  const gas = BigInt(ctx.jobs.gas.refund);
+  const w = await openWindow(ctx, p.homeowner, [{ gas }], [at]);
+  const tries: { kase: WindowRefusal['case']; what: string; to: Hex; value: bigint; data: Hex }[] = [
+    { kase: 'other-target', what: 'a plain 0.01 QOR transfer to an address outside the window scope', to: p.keyless.evm, value: parseEther('0.01'), data: '0x' },
+    {
+      kase: 'over-value-cap',
+      what: 'a createJob call to Ikrar with a 1 QOR deposit, above the window value cap',
+      to: at,
+      value: parseEther('1'),
+      data: encodeFunctionData({ abi: ctx.art.abi, functionName: 'createJob', args: [p.installer.evm, p.meter.evm, 5000n, (await ctx.evm.timestamp()) + 86_400n, 3000, 2000] }),
+    },
+  ];
+  const out: WindowRefusal[] = [];
+  for (const t of tries) {
+    try {
+      const r = await sendEvm(ctx, p.homeowner, { to: t.to, data: t.data, value: t.value, gas });
+      throw new Error(`the chain accepted ${t.kase}: ${r.hash}`);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.startsWith('the chain accepted')) throw e;
+      const line = (msg.split('\n').find((l) => /details|window|refus|not allowed|exceed|target/i.test(l)) ?? msg.split('\n')[0]!).trim();
+      out.push({ case: t.kase, what: t.what, window: w, to: t.to, valueWei: t.value.toString(), refusedBy: 'chain', error: line.slice(0, 300) });
+      ctx.log(`${t.kase}: refused by the chain: ${line.slice(0, 200)}`);
+    }
+  }
+  ev.windowRefusals = out;
+}

@@ -69,7 +69,7 @@ function stepRow(s) {
   if (s.signer && s.step !== 'create') bits.push(t(`signer.${s.signer}`));
   if (s.cumulativeWh) bits.push(t('step.reading', { wh: s.cumulativeWh.toLocaleString() }));
   const detail = el('span', { class: 'step-detail' }, bits.join(', ') + (bits.length ? ' · ' : ''), el('a', { href: txUrl(s.evm_tx), rel: 'noopener', target: '_blank' }, `${t('step.tx')} ${short(s.evm_tx)}`));
-  const amount = s.paidWei && s.paidWei !== '0' ? el('span', { class: 'amount' }, ' ' + t('step.paid', { amount: qor(s.paidWei) })) : null;
+  const amount = s.paidWei && s.paidWei !== '0' ? el('span', { class: 'amount' }, ' ' + t(s.step === 'refund' ? 'step.returned' : 'step.paid', { amount: qor(s.paidWei) })) : null;
   return el('li', { class: cls }, el('span', { class: 'step-name' }, t(`step.${s.step}`)), amount, detail);
 }
 
@@ -84,6 +84,8 @@ function renderJobs() {
       el('p', { class: 'meta' }, `${t('job.deposit')} ${qor(j.depositWei)} QOR · job #${j.id}`),
       el('ol', { class: 'steps' }, ...j.steps.map(stepRow)));
   }));
+  const wr = state.windowRefusals ?? [];
+  $('#win-refused').replaceChildren(...(wr.length ? [el('p', {}, t('how.window.refused')), el('ul', {}, ...wr.map((r) => el('li', {}, t(`how.window.refused.${r.case}`))))] : []));
   const w = state.jobs.find((j) => j.label === 'release')?.windows?.[0];
   if (w) {
     const dl = $('#window');
