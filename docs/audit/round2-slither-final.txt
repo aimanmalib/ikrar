@@ -1,0 +1,28 @@
+
+Ikrar._send(address,uint256) (Ikrar.sol#296-303) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = to.call{value: amount}() (Ikrar.sol#301)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+
+Ikrar.createJob(address,address,uint64,uint64,uint16,uint16) (Ikrar.sol#133-175) uses timestamp for comparisons
+	Dangerous comparisons:
+	- deadline <= block.timestamp (Ikrar.sol#149)
+Ikrar.reportProduction(uint256,uint64,uint64,bytes) (Ikrar.sol#203-223) uses timestamp for comparisons
+	Dangerous comparisons:
+	- readAt > block.timestamp || readAt < job.lastReadAt || cumulativeWh <= job.lastWh (Ikrar.sol#210)
+Ikrar.refund(uint256) (Ikrar.sol#226-241) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= job.deadline (Ikrar.sol#232)
+Ikrar._open(uint256,Ikrar.Stage) (Ikrar.sol#276-282) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > job.deadline (Ikrar.sol#281)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Low level call in Ikrar._send(address,uint256) (Ikrar.sol#296-303):
+	- (ok,None) = to.call{value: amount}() (Ikrar.sol#301)
+Low level call in Ikrar._verify(address,bytes,bytes) (Ikrar.sol#305-313):
+	- (ok,ret) = PQC_VERIFY.staticcall(abi.encodeCall(IQorePqc.pqcVerify,(pubkey,signature,message))) (Ikrar.sol#309-310)
+Low level call in Ikrar._keyStatus(address) (Ikrar.sol#320-330):
+	- (ok,ret) = PQC_KEY_STATUS.staticcall(abi.encodeCall(IQorePqc.pqcKeyStatus,(account))) (Ikrar.sol#321)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+Ikrar.sol analyzed (2 contracts with 100 detectors), 8 result(s) found
