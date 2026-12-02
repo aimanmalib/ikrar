@@ -1,0 +1,2 @@
+# The render tool cache key in video/.hyperframes/cache/check.json (commit 8afb1ab) is a sha256 of the film source, not a secret; the folder is untracked since.
+8afb1ab380b8d4fd97070bc88c0893b44662bf0e:video/.hyperframes/cache/check.json:generic-api-key:1
