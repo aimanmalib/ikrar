@@ -8,7 +8,7 @@
 <a href="https://ikrar.sasateguh.com"><b>live demo</b></a> · <a href="https://ikrar.sasateguh.com/video/ikrar.mp4">demo video</a> · <a href="#try-it-in-two-minutes">try it</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-<p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Ikrar page: a meter counter reads 1,200 Wh of a 5,000 Wh target from the chain, and two jobs list their real testnet transactions: one paid in full after the meter reached the target, one refunded after the deadline."></p>
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Ikrar page: a meter counter reads 1,200 Wh of a 5,000 Wh target from the chain, beside the headline and the buttons Run a job now, Try to cheat it and Read the code."></p>
 
 **Pay for production.** The meter is a post-quantum signer: the last and largest share moves only when the meter signs, with its own ML-DSA-87 key, a reading that shows the panels produced the target.
 
@@ -40,17 +40,21 @@ No wallet needed. Open **[ikrar.sasateguh.com](https://ikrar.sasateguh.com)**.
    0.05 QOR deposit, then M1 (installer), M2 (homeowner) and a meter reading at the target land one by one, each signed
    with ML-DSA-87 and linked to the explorer, until the job is released. It runs from separate demo accounts, three
    times an hour per visitor (`config/demo.json`).
-1. The meter at the top reads job 2 from the chain: 1,200 Wh of a 5,000 Wh target, so its last payment is still held.
-1. Under **Two jobs that ran on the testnet**, every row links to its transaction in the QoreChain explorer: one job
+<p align="center"><img src="docs/images/screenshot-run.png" width="760" alt="Run a job yourself after one press: Released, job 9 paid the installer in full through 5 transactions, each step with its ML-DSA-87 signature size, signer and transaction link."></p>
+
+2. The meter at the top reads job 2 from the chain: 1,200 Wh of a 5,000 Wh target, so its last payment is still held.
+3. Under **Two jobs that ran on the testnet**, every row links to its transaction in the QoreChain explorer: one job
    paid in full after the meter reached 5,040 Wh, one refunded after its deadline passed.
-1. Under **Steal the deposit with the homeowner's classical key**, press **Try to steal it**. The server holds only
+4. Under **Steal the deposit with the homeowner's classical key**, press **Try to steal it**. The server holds only
    the secp256k1 key of a practice homeowner (job #6, 0.1 QOR locked), the key a quantum attacker could recover. It
    tries to send the account's QOR, open an unlimited EVM window, close the job early through the EVM lane, and replace
    the post-quantum key. The chain refuses all four, in its own words, and the balance and the job do not change.
-1. Under **Check every signature again, in your browser**, press the button: your browser takes each recorded
+<p align="center"><img src="docs/images/screenshot-steal.png" width="760" alt="The classical-key drill: four attempts, each Refused by the chain with the node's own message, and Nothing moved before and after."></p>
+
+5. Under **Check every signature again, in your browser**, press the button: your browser takes each recorded
    milestone signature from its transaction's own calldata, rebuilds the message, fetches the signer's key from the
    chain, and verifies it with QoreChain's `@qorechain/pqc`, then shows that a copy with one byte changed fails.
-1. Under **Try to cheat it**, press **Run it** on any of the six cases. The page asks the testnet contract, right then,
+6. Under **Try to cheat it**, press **Run it** on any of the six cases. The page asks the testnet contract, right then,
    to accept a forged meter signature, a replayed signature (including the exact bytes of two real transactions), an
    installer with no post-quantum key, or an early refund.
    It sends nothing and spends nothing (it is an `eth_call`), and shows the contract's own error and the block number.
@@ -242,6 +246,10 @@ disemak oleh kontrak sendiri dengan prakompil `pqcVerify`, selepas membaca kunci
 Jika meter belum mencapai sasaran pada tarikh akhir, sesiapa boleh menutup kerja itu dan bakinya pulang kepada pemilik
 rumah. Cuba dalam pelayar, tanpa dompet, dalam Bahasa Melayu di
 [ikrar.sasateguh.com/?lang=ms](https://ikrar.sasateguh.com/?lang=ms): bahagian "Cuba menipunya" meminta kontrak di
-testnet menerima tandatangan palsu atau yang diulang, dan memaparkan ralat kontrak itu sendiri. Audit QCAI peringkat 1
-memberi skor 82 dan setiap dapatan dijawab dalam `docs/AUDIT.md`. Dokumentasi lain dalam repositori ini
+testnet menerima tandatangan palsu atau yang diulang, dan memaparkan ralat kontrak itu sendiri dan sebabnya. Butang
+"Jalankan kerja sekarang" menjalankan satu kerja kecil di testnet dari akaun demo dalam kira-kira 40 saat: tetingkap
+berskop, deposit 0.05 QOR, M1, M2 dan bacaan meter, setiap satu transaksi sebenar. Butang "Cuba curi" ialah latihan
+Q-Day: pelayan hanya memegang kunci secp256k1 akaun latihan, dan rantai menolak keempat-empat cubaan mengambil wangnya.
+Pelayar anda juga boleh menyemak semula setiap tandatangan dengan `@qorechain/pqc`. Audit QCAI dua peringkat memberi
+skor 82 dan 78 atas sumber yang sama, dan setiap dapatan dijawab dalam `docs/AUDIT.md`. Dokumentasi lain dalam repositori ini
 dalam bahasa Inggeris.

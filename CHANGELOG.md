@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2 December 2026 (UTC), after the independent review
+
+- "Run a job now": one press runs a small job end to end on the testnet from separate demo accounts, every transaction
+  shown as it lands; limits, balance floor and off switch in `config/demo.json`.
+- "Try to steal it": a Q-Day drill where the server holds only a practice homeowner's secp256k1 key; the chain refuses
+  all four attempts (send, unscoped window, early refund through the EVM lane, key replacement).
+- "Check every signature again": `@qorechain/pqc` verifies every recorded milestone signature in the browser.
+- "Try to cheat it": six live cases with the reason for each refusal, two replaying the exact bytes of real transactions.
+- `docs/threat-model.md` (fifteen threats), QoreScan CBOM in `docs/cbom/`, film v2 (97 s).
+
 ## 0.1.0 — 2 December 2026 (UTC)
 
 - `Ikrar.sol`: milestone escrow for a solar installation; M1 and M2 signed by the installer and the homeowner, M3 by

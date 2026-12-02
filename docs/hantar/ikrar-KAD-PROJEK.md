@@ -1,7 +1,7 @@
 # Ikrar — KAD PROJEK (2 Dis 2026, sesi pembina IKRAR)
 
 Salin teks dalam blok kod tepat seperti tertulis (Inggeris). Angka dari `evidence/testnet.json`, `docs/AUDIT.md` dan gerbang
-ujian 2 Dis 2026 ±12:05 UTC (Foundry 29 lulus, vitest 10, Playwright 4).
+ujian 2 Dis 2026 ±15:40 UTC (Foundry 29 lulus = 24 unit + 4 fuzz + 3 invarian, vitest 15, Playwright 5 ujian × 2 pelayar).
 
 **Name**
 ```
@@ -53,7 +53,7 @@ The classical-key drill signs Native messages with signClassicalEth and an EVM t
 
 Kits: @qorechain/sdk 0.14.0 for key registration, proof of possession, ML-DSA-87 signing, hybrid-signed Native transactions, the window messages and the classical-only signer of the drill; @qorechain/pqc 0.2.3 in the browser, where "Check every signature again" verifies every recorded milestone signature (taken from its transaction's calldata) against the key on chain, and shows an altered copy fail; @qorechain/qorescan 0.1.0 for the CBOM in docs/cbom, scanned again in CI; viem for the EVM side.
 
-Tests: 24 unit tests, 4 fuzz tests and 3 invariants in Foundry (money in equals money held plus money out; paid plus refunded never exceeds a deposit; a forged signature is never accepted), 14 vitest tests for the server and the run button, and Playwright on Chromium and WebKit (iPhone 13) against the live site, including a real run to Released. CI runs Foundry's lints with warnings as errors, and gitleaks.
+Tests: 24 unit tests, 4 fuzz tests and 3 invariants in Foundry (money in equals money held plus money out; paid plus refunded never exceeds a deposit; a forged signature is never accepted), 15 vitest tests for the server, the run button and the drill, and Playwright on Chromium and WebKit (iPhone 13) against the live site, including a real run to Released, the classical-key drill and the in-browser signature check. CI runs Foundry's lints with warnings as errors, and gitleaks.
 
 Audit: QCAI in two stages (Testnet, Ethereum EVM/Solidity) on the deployed source scored 82 and 78; each finding is answered in docs/AUDIT.md, with regression tests for the reentrancy and overflow findings. Forge lint, Slither and Sisir ran on the draft and the final contract.
 

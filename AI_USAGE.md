@@ -4,7 +4,7 @@ I'm a solo builder in Malaysia. Ikrar was built with AI coding agents, and this 
 
 ## Workflow
 
-- **My decision.** On 2 December 2026 I asked my agents to enter every Build Before Q-Day category my existing entries
+- **My decision.** On 2 December 2026 (UTC) I asked my agents to enter every Build Before Q-Day category my existing entries
   (Mentari and Sisir) did not cover, without mistakes. I set the rules they work under: public claims backed by a test
   or a transaction hash, no keys in the repository, a bilingual page, and an honest Limits section.
 - **Brief.** A coordinating Claude Code session read the fest rules and the gallery, picked the Post-Quantum dApp

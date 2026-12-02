@@ -26,6 +26,7 @@ async function shoot(page, file, scroll) {
   await forged.getByRole('button').click();
   await forged.locator('.result.refused').waitFor({ timeout: 45000 });
   if (scroll) await page.locator(scroll).scrollIntoViewIfNeeded();
+  else await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(800);
   await page.screenshot({ path: file });
 }
