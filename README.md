@@ -36,10 +36,14 @@ I built Ikrar for Build Before Q-Day: The QoreChain Developer Fest, in the Post-
 
 No wallet needed. Open **[ikrar.sasateguh.com](https://ikrar.sasateguh.com)**.
 
+1. Under **Run a job yourself**, press **Run a job now**. In about 40 seconds the page opens a scoped window, locks a
+   0.05 QOR deposit, then M1 (installer), M2 (homeowner) and a meter reading at the target land one by one, each signed
+   with ML-DSA-87 and linked to the explorer, until the job is released. It runs from separate demo accounts, three
+   times an hour per visitor (`config/demo.json`).
 1. The meter at the top reads job 2 from the chain: 1,200 Wh of a 5,000 Wh target, so its last payment is still held.
-2. Under **Two jobs that ran on the testnet**, every row links to its transaction in the QoreChain explorer: one job
+1. Under **Two jobs that ran on the testnet**, every row links to its transaction in the QoreChain explorer: one job
    paid in full after the meter reached 5,040 Wh, one refunded after its deadline passed.
-3. Under **Try to cheat it**, press **Run it** on any of the six cases. The page asks the testnet contract, right then,
+1. Under **Try to cheat it**, press **Run it** on any of the six cases. The page asks the testnet contract, right then,
    to accept a forged meter signature, a replayed signature (including the exact bytes of two real transactions), an
    installer with no post-quantum key, or an early refund.
    It sends nothing and spends nothing (it is an `eth_call`), and shows the contract's own error and the block number.
@@ -68,7 +72,7 @@ bash scripts/gerbang-ujian.sh    # forge build + lint, unit/fuzz/invariant tests
 The signer never has to send a transaction. On the testnet the homeowner's account carried all the signatures; the
 installer and the meter only signed. A signature works once, on one job, one step, one contract and one chain.
 
-**What is signed, and where.** The full threat model, with thirteen threats and the test or testnet record for each,
+**What is signed, and where.** The full threat model, with fourteen threats and the test or testnet record for each,
 is in [`docs/threat-model.md`](docs/threat-model.md).
 
 | Action | Signed by | Key | Checked by |
@@ -142,10 +146,12 @@ a 1 QOR deposit to Ikrar was refused because it was above the window's value cap
   plus refunded never exceeds a job's deposit, that a released job paid exactly its deposit, and that a forged
   signature is never accepted. The precompiles are replaced by a stand-in in `MockPqc.sol`; the real ones are shown on
   the testnet above. Forge prints "29 tests passed": it counts the invariant contract once.
-- **vitest**, 10 tests: message layout, the ABI copy, and the server (path traversal, rate limit, video byte ranges,
-  the signature it keeps private, versioned asset URLs).
-- **Playwright**, 2 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from
-  the chain, a cheat button gets `BadSignature`, no horizontal scroll, and the Bahasa Melayu switch.
+- **vitest**, 14 tests: message layout, the ABI copy, the server (path traversal, rate limit, video byte ranges,
+  the signature it keeps private, versioned asset URLs) and the run button (one run at a time, limits, balance floor,
+  off switch, failure).
+- **Playwright**, 3 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from
+  the chain, cheat buttons get `BadSignature` and `WrongStage` with their reasons, no horizontal scroll, the Bahasa
+  Melayu switch, and (WebKit only, one real run per pass) a job run from the page to `Released`.
 - `forge build --deny-warnings` (Foundry's lints), `forge fmt --check`, `tsc`, and `gitleaks` over the history and the
   working tree.
 
@@ -159,6 +165,9 @@ with `forge lint`, Slither 0.11.3 and Sisir, labelled there as not QCAI. It also
 
 ## Limits
 
+- "Run a job now" signs with three demo accounts whose phrase is on the demo server (mounted read-only, outside the
+  image), funded with a few test QOR and limited per visitor, per day and by a balance floor. They are not the project
+  accounts listed above.
 - The meter is simulated: its ML-DSA-87 key lives in the setup on my server, not in a real meter. A real deployment
   needs the key inside the meter's secure element, and a way to trust that the meter measures honestly.
 - Readings are cumulative Wh and must grow. A meter that lies by reporting more than it measured would get paid;
