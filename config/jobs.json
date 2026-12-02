@@ -1,0 +1,38 @@
+{
+  "_comment": "Testnet jobs the setup runs (npm run chain -- jobs). Amounts in QOR, shares in basis points, Wh cumulative.",
+  "contractArtifact": "contracts/out/Ikrar.sol/Ikrar.json",
+  "gas": { "deploy": 3000000, "create": 1500000, "install": 1500000, "commission": 1500000, "reading": 1500000, "refund": 300000 },
+  "jobs": [
+    {
+      "label": "release",
+      "about": "Installed, commissioned, two meter readings; the second reaches the target and releases the rest.",
+      "depositQor": "3",
+      "m1Bps": 3000,
+      "m2Bps": 2000,
+      "targetWh": 5000,
+      "deadlineSeconds": 2592000,
+      "readingsWh": [2100, 5040]
+    },
+    {
+      "label": "refund",
+      "about": "Installed, then the deadline passes with no production; anyone closes it and the rest goes back.",
+      "depositQor": "2",
+      "m1Bps": 3000,
+      "m2Bps": 2000,
+      "targetWh": 5000,
+      "deadlineSeconds": 150,
+      "readingsWh": [],
+      "stopAfter": "Install"
+    },
+    {
+      "label": "open",
+      "about": "Commissioned with one reading below target; left open for the live refusal checks on the page.",
+      "depositQor": "1",
+      "m1Bps": 3000,
+      "m2Bps": 2000,
+      "targetWh": 5000,
+      "deadlineSeconds": 2592000,
+      "readingsWh": [1200]
+    }
+  ]
+}

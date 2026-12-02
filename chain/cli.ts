@@ -1,10 +1,47 @@
+import { resolveSignBytesVersion } from '@qorechain/sdk';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createAccountsFile, deriveRoles, publicView, readMnemonic } from './accounts.js';
+import { createAccountsFile, deriveRoles, publicView, readMnemonic, ROLES, type Role } from './accounts.js';
+import { actorFrom, registerKey, topUp, type Actor } from './actor.js';
 import { loadTestnet } from './config.js';
+import { viemLane } from './evm.js';
+import { loadEvidence, saveEvidence } from './evidence.js';
+import { deploy, loadArtifact, recordProbes, runJob, type IkrarCtx, type JobsConfig } from './ikrar.js';
+import { restLane } from './lane.js';
 
 const root = resolve(import.meta.dirname, '..');
 const cfg = loadTestnet(root);
 const accountsFile = process.env.IKRAR_ACCOUNTS ?? resolve(root, 'state/accounts.json');
+const evidencePath = resolve(root, cfg.evidence);
+const log = (l: string) => console.log(l);
+
+async function actors(): Promise<Record<Role, Actor>> {
+  const accounts = await deriveRoles(readMnemonic(accountsFile), cfg.accounts);
+  const version = await resolveSignBytesVersion({ chainId: cfg.nativeId, rest: cfg.rest });
+  const out = {} as Record<Role, Actor>;
+  for (const r of ROLES) out[r] = actorFrom(r, accounts[r], cfg.nativeId, version);
+  return out;
+}
+
+function ctx(): IkrarCtx {
+  const jobs = JSON.parse(readFileSync(resolve(root, 'config/jobs.json'), 'utf8')) as JobsConfig;
+  return {
+    lane: restLane({ rest: cfg.rest, denom: cfg.denom, waitMs: cfg.waitSeconds * 1000, pollMs: cfg.pollSeconds * 1000 }),
+    evm: viemLane({ rpc: cfg.evmRpc, chainId: cfg.evmId, waitMs: cfg.waitSeconds * 1000, pollMs: cfg.pollSeconds * 1000 }),
+    config: cfg,
+    log,
+    art: loadArtifact(root, jobs.contractArtifact),
+    jobs,
+  };
+}
+
+/** Write the contract address where the server and the page read it. */
+function writeAddress(address: string): void {
+  const p = resolve(root, 'config/app.json');
+  const app = JSON.parse(readFileSync(p, 'utf8')) as { contract: string };
+  app.contract = address;
+  writeFileSync(p, JSON.stringify(app, null, 2) + '\n');
+}
 
 async function main(cmd: string | undefined): Promise<void> {
   if (cmd === 'accounts') {
@@ -14,7 +51,46 @@ async function main(cmd: string | undefined): Promise<void> {
     for (const [role, a] of Object.entries(acc)) console.log(`${role.padEnd(10)} ${a.cosmos}  ${a.evm}`);
     return;
   }
-  throw new Error(`unknown command ${cmd ?? '(none)'}`);
+  const c = ctx();
+  const a = await actors();
+  const ev = loadEvidence(evidencePath, cfg);
+  for (const r of ROLES) ev.accounts[r] = { cosmos: a[r].cosmos, evm: a[r].evm };
+  try {
+    if (cmd === 'status') {
+      for (const r of ROLES) {
+        const [bal, st, w] = await Promise.all([c.lane.balance(a[r].cosmos), c.lane.pqcStatus(a[r].cosmos), c.lane.window(a[r].cosmos)]);
+        log(`${r.padEnd(10)} ${a[r].cosmos} ${(Number(bal) / 1e6).toFixed(3)} QOR key=${st.registered ? (st.possessionProven === false ? 'unproven' : 'proven') : 'none'} window=${w.live ? 'live' : 'closed'}`);
+      }
+    } else if (cmd === 'setup') {
+      const k = await registerKey(c, a.homeowner);
+      if (k) ev.keys.homeowner = k;
+      for (const r of ['installer', 'meter'] as const) {
+        const t = await topUp(c, a.homeowner, a[r], cfg.funding[`${r}Qor`]);
+        if (t) ev.transfers.push({ to: r, amountQor: cfg.funding[`${r}Qor`], tx: t.tx, height: t.height });
+        const kr = await registerKey(c, a[r]);
+        if (kr) ev.keys[r] = kr;
+      }
+    } else if (cmd === 'deploy') {
+      writeAddress(await deploy(c, ev, a.homeowner));
+    } else if (cmd === 'jobs') {
+      const at = ev.contract?.address;
+      if (!at) throw new Error('deploy first');
+      const only = process.argv[3];
+      for (const job of c.jobs.jobs) {
+        if (only && job.label !== only) continue;
+        if (ev.jobs.some((j) => j.label === job.label)) { log(`${job.label}: already recorded`); continue; }
+        await runJob(c, ev, at, a, job);
+        saveEvidence(evidencePath, ev);
+      }
+    } else if (cmd === 'probes') {
+      const at = ev.contract?.address;
+      if (!at) throw new Error('deploy first');
+      ev.probes = [];
+      await recordProbes(c, ev, at, a);
+    } else throw new Error(`unknown command ${cmd ?? '(none)'}; use accounts | status | setup | deploy | jobs [label] | probes`);
+  } finally {
+    saveEvidence(evidencePath, ev);
+  }
 }
 
 main(process.argv[2]).catch((e: unknown) => {

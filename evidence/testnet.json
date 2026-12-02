@@ -1,0 +1,30 @@
+{
+  "network": {
+    "nativeId": "qorechain-diana",
+    "evmId": 9800,
+    "rest": "https://api-testnet.qore.host",
+    "evmRpc": "https://evm-testnet.qore.host"
+  },
+  "accounts": {
+    "homeowner": {
+      "cosmos": "qor14cvwqfxxn38spppl8yrftm0yuhzs5w5xkygug6",
+      "evm": "0xaE18E024C69C4f00843f390695edE4e5C50a3A86"
+    },
+    "installer": {
+      "cosmos": "qor16d2tu39gvlsur30tjceyynuzmrl6c00acz34yx",
+      "evm": "0xd354be44A867e1c1c5EB9632424F82D8fFAc3Dfd"
+    },
+    "meter": {
+      "cosmos": "qor1aycxuwp6zszxsd2xm2ymgm3ctsfdsa99w5r26u",
+      "evm": "0xE9306E383a1404683546dA89B46e385c12d874A5"
+    },
+    "keyless": {
+      "cosmos": "qor125fp5mew5sg2etaeeaq2xrkzpf42y002684dly",
+      "evm": "0x55121A6F2eA410aCAFb9CF40A30EC20A6AA23dEa"
+    }
+  },
+  "keys": {},
+  "transfers": [],
+  "jobs": [],
+  "probes": []
+}

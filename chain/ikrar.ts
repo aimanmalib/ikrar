@@ -1,0 +1,297 @@
+import { generatePqcKeypair, ML_DSA_87_SIGNATURE_LENGTH, pqcSign, pqcVerify } from '@qorechain/sdk';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  bytesToHex,
+  decodeEventLog,
+  decodeFunctionResult,
+  encodeFunctionData,
+  hexToBytes,
+  keccak256,
+  parseEther,
+  type Abi,
+  type Hex,
+} from 'viem';
+import type { Actor } from './actor.js';
+import type { Role } from './accounts.js';
+import { milestoneMessage, STAGES, type ActionName } from './message.js';
+import { errorName, openWindow, sendEvm, type EvmCtx, type WindowRecord } from './window.js';
+
+/**
+ * Ikrar on the testnet: deploy once, run the jobs in config/jobs.json from the homeowner account (it sends every EVM
+ * transaction; the installer and the meter only sign), and record refusals read with eth_call. Every transaction is
+ * simulated first, so a call the contract would refuse stops here and costs nothing.
+ */
+
+export interface Artifact {
+  abi: Abi;
+  bytecode: Hex;
+}
+
+export function loadArtifact(root: string, path: string): Artifact {
+  const j = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as { abi: Abi; bytecode: { object: Hex } };
+  return { abi: j.abi, bytecode: j.bytecode.object };
+}
+
+export interface JobConfig {
+  label: string;
+  about: string;
+  depositQor: string;
+  m1Bps: number;
+  m2Bps: number;
+  targetWh: number;
+  deadlineSeconds: number;
+  readingsWh: number[];
+  stopAfter?: 'Install' | 'Commission';
+}
+
+export interface JobsConfig {
+  contractArtifact: string;
+  gas: { deploy: number; create: number; install: number; commission: number; reading: number; refund: number };
+  jobs: JobConfig[];
+}
+
+export interface StepRecord {
+  step: 'create' | ActionName | 'refund';
+  signer?: Role;
+  evm_tx: Hex;
+  block: number;
+  gasUsed: number;
+  window_tx: string;
+  nonce?: number;
+  messageHash?: Hex;
+  signatureHash?: Hex;
+  cumulativeWh?: number;
+  readAt?: number;
+  paidWei?: string;
+}
+
+export interface JobRecord {
+  label: string;
+  about: string;
+  id: string;
+  depositWei: string;
+  targetWh: number;
+  deadline: number;
+  windows: WindowRecord[];
+  steps: StepRecord[];
+  finalStage: string;
+}
+
+export interface ProbeRecord {
+  case: string;
+  what: string;
+  method: 'eth_call';
+  from: Hex;
+  function: string;
+  jobId?: string;
+  reason: string;
+  block: number;
+}
+
+export interface Evidence {
+  network: { nativeId: string; evmId: number; rest: string; evmRpc: string };
+  accounts: Partial<Record<Role, { cosmos: string; evm: string }>>;
+  keys: Partial<Record<Role, { tx: string; height: number; gasUsed: number }>>;
+  transfers: { to: Role; amountQor: string; tx: string; height: number }[];
+  contract?: { address: Hex; evm_tx: Hex; window_tx: string; block: number; gasUsed: number; codeHash: Hex };
+  jobs: JobRecord[];
+  probes: ProbeRecord[];
+  /** One real installer signature already used on chain, kept whole so the page can replay it and watch it fail. */
+  usedSignature?: { jobId: string; action: ActionName; signer: Role; nonce: number; signature: Hex };
+}
+
+export interface IkrarCtx extends EvmCtx {
+  art: Artifact;
+  jobs: JobsConfig;
+}
+
+export function signStep(actor: Actor, message: Hex): Hex {
+  const bytes = hexToBytes(message);
+  const sig = pqcSign(actor.pqc.secretKey, bytes);
+  if (sig.length !== ML_DSA_87_SIGNATURE_LENGTH) throw new Error(`signature is ${sig.length} bytes`);
+  if (!pqcVerify(actor.pqc.publicKey, bytes, sig)) throw new Error(`${actor.role}: signature does not verify against its own key`);
+  return bytesToHex(sig);
+}
+
+/** A signature from a fresh ML-DSA-87 key nobody registered: what an attacker without the real key can make. */
+export function forgedSignature(message: Hex): Hex {
+  const kp = generatePqcKeypair();
+  return bytesToHex(pqcSign(kp.secretKey, hexToBytes(message)));
+}
+
+async function read<T>(ctx: IkrarCtx, at: Hex, from: Hex, functionName: string, args: unknown[]): Promise<T> {
+  const r = await ctx.evm.call({ from, to: at, data: encodeFunctionData({ abi: ctx.art.abi, functionName, args }) });
+  if (!r.ok) throw new Error(`Ikrar.${functionName} reverted: ${errorName(ctx.art.abi, r.data)}`);
+  return decodeFunctionResult({ abi: ctx.art.abi, functionName, data: r.data }) as T;
+}
+
+export interface JobView {
+  homeowner: Hex;
+  installer: Hex;
+  meter: Hex;
+  deposit: bigint;
+  paid: bigint;
+  refunded: bigint;
+  deadline: bigint;
+  targetWh: bigint;
+  lastWh: bigint;
+  lastReadAt: bigint;
+  m1Bps: number;
+  m2Bps: number;
+  nonce: number;
+  stage: number;
+}
+
+export const jobOf = (ctx: IkrarCtx, at: Hex, from: Hex, id: bigint) => read<JobView>(ctx, at, from, 'jobOf', [id]);
+
+export async function deploy(ctx: IkrarCtx, ev: Evidence, homeowner: Actor): Promise<Hex> {
+  if (ev.contract) {
+    const code = await ctx.evm.code(ev.contract.address);
+    if (code === '0x') throw new Error(`${ev.contract.address} is recorded as Ikrar but holds no code`);
+    ctx.log(`Ikrar already at ${ev.contract.address}`);
+    return ev.contract.address;
+  }
+  const gas = BigInt(ctx.jobs.gas.deploy);
+  const w = await openWindow(ctx, homeowner, [{ gas }], []);
+  const r = await sendEvm(ctx, homeowner, { data: ctx.art.bytecode, gas });
+  if (!r.contractAddress) throw new Error(`deploy ${r.hash} has no contract address`);
+  const code = await ctx.evm.code(r.contractAddress);
+  if (code === '0x') throw new Error(`no code at ${r.contractAddress}`);
+  ev.contract = { address: r.contractAddress, evm_tx: r.hash, window_tx: w.tx, block: Number(r.blockNumber), gasUsed: Number(r.gasUsed), codeHash: keccak256(code) };
+  ctx.log(`deployed Ikrar at ${r.contractAddress}: ${r.hash}`);
+  return r.contractAddress;
+}
+
+type Parties = Record<'homeowner' | 'installer' | 'meter', Actor>;
+
+const SIGNER: Record<ActionName, keyof Parties> = { Install: 'installer', Commission: 'homeowner', Production: 'meter' };
+
+/** Build, cross-check against the contract, and sign the message of one step. */
+async function signedStep(ctx: IkrarCtx, at: Hex, p: Parties, id: bigint, action: ActionName, wh = 0n, readAt = 0n) {
+  const job = await jobOf(ctx, at, p.homeowner.evm, id);
+  const signer = p[SIGNER[action]];
+  const local = milestoneMessage({ chainId: ctx.config.evmId, contract: at, jobId: id, action, signer: signer.evm, nonce: job.nonce, cumulativeWh: wh, readAt });
+  const onChain = await read<Hex>(ctx, at, p.homeowner.evm, 'milestoneMessage', [id, { Install: 1, Commission: 2, Production: 3 }[action], wh, readAt]);
+  if (onChain.toLowerCase() !== local.toLowerCase()) throw new Error('Ikrar.milestoneMessage differs from the message built here; nothing was signed');
+  return { signer, nonce: job.nonce, message: local, signature: signStep(signer, local) };
+}
+
+async function simulateAndSend(ctx: IkrarCtx, at: Hex, from: Actor, data: Hex, gas: bigint, value = 0n) {
+  const sim = await ctx.evm.call({ from: from.evm, to: at, data, ...(value ? { value } : {}) } );
+  if (!sim.ok) throw new Error(`Ikrar would refuse: ${errorName(ctx.art.abi, sim.data)}`);
+  return sendEvm(ctx, from, { to: at, data, gas, value });
+}
+
+function eventArgs(ctx: IkrarCtx, at: Hex, logs: { address: Hex; topics: Hex[]; data: Hex }[], name: string): Record<string, unknown> | undefined {
+  for (const l of logs) {
+    if (l.address.toLowerCase() !== at.toLowerCase()) continue;
+    const e = decodeEventLog({ abi: ctx.art.abi, data: l.data, topics: l.topics as [Hex, ...Hex[]] });
+    if (e.eventName === name) return e.args as unknown as Record<string, unknown>;
+  }
+  return undefined;
+}
+
+async function waitForChainTime(ctx: IkrarCtx, after: bigint): Promise<void> {
+  for (;;) {
+    const t = await ctx.evm.timestamp();
+    if (t > after) return;
+    ctx.log(`waiting for the chain clock: ${after - t + 1n} s to the deadline`);
+    await new Promise((r) => setTimeout(r, Math.min(30, Number(after - t) + 2) * 1000));
+  }
+}
+
+/** Run one configured job end to end, through windows scoped to the Ikrar contract alone. */
+export async function runJob(ctx: IkrarCtx, ev: Evidence, at: Hex, p: Parties, cfg: JobConfig): Promise<JobRecord> {
+  if (ev.jobs.some((j) => j.label === cfg.label)) throw new Error(`job ${cfg.label} is already recorded`);
+  const g = ctx.jobs.gas;
+  const deposit = parseEther(cfg.depositQor);
+  const actions: ActionName[] = cfg.stopAfter === 'Install' ? ['Install'] : cfg.stopAfter === 'Commission' ? ['Install', 'Commission'] : ['Install', 'Commission'];
+  const calls = [{ gas: BigInt(g.create), value: deposit }, ...actions.map((a) => ({ gas: BigInt(a === 'Install' ? g.install : g.commission) })), ...cfg.readingsWh.map(() => ({ gas: BigInt(g.reading) }))];
+
+  const now = await ctx.evm.timestamp();
+  const deadline = now + BigInt(cfg.deadlineSeconds);
+  const createData = encodeFunctionData({ abi: ctx.art.abi, functionName: 'createJob', args: [p.installer.evm, p.meter.evm, BigInt(cfg.targetWh), deadline, cfg.m1Bps, cfg.m2Bps] });
+  const sim = await ctx.evm.call({ from: p.homeowner.evm, to: at, data: createData, value: deposit });
+  if (!sim.ok) throw new Error(`createJob would be refused: ${errorName(ctx.art.abi, sim.data)}`);
+
+  const w = await openWindow(ctx, p.homeowner, calls, [at]);
+  const rec: JobRecord = { label: cfg.label, about: cfg.about, id: '', depositWei: deposit.toString(), targetWh: cfg.targetWh, deadline: Number(deadline), windows: [w], steps: [], finalStage: '' };
+  ev.jobs.push(rec);
+
+  const c = await sendEvm(ctx, p.homeowner, { to: at, data: createData, gas: BigInt(g.create), value: deposit });
+  const created = eventArgs(ctx, at, c.logs, 'JobCreated');
+  if (!created) throw new Error(`createJob ${c.hash} emitted no JobCreated`);
+  const id = created.id as bigint;
+  rec.id = id.toString();
+  rec.steps.push({ step: 'create', signer: 'homeowner', evm_tx: c.hash, block: Number(c.blockNumber), gasUsed: Number(c.gasUsed), window_tx: w.tx });
+  ctx.log(`${cfg.label}: job ${id} created with ${cfg.depositQor} QOR: ${c.hash}`);
+
+  for (const action of actions) {
+    const s = await signedStep(ctx, at, p, id, action);
+    const fn = action === 'Install' ? 'confirmInstalled' : 'confirmCommissioned';
+    const r = await simulateAndSend(ctx, at, p.homeowner, encodeFunctionData({ abi: ctx.art.abi, functionName: fn, args: [id, s.signature] }), BigInt(action === 'Install' ? g.install : g.commission));
+    const ea = eventArgs(ctx, at, r.logs, action === 'Install' ? 'Installed' : 'Commissioned');
+    rec.steps.push({ step: action, signer: s.signer.role, evm_tx: r.hash, block: Number(r.blockNumber), gasUsed: Number(r.gasUsed), window_tx: w.tx, nonce: s.nonce, messageHash: keccak256(s.message), signatureHash: keccak256(s.signature), paidWei: String(ea?.paid ?? '') });
+    if (action === 'Install' && cfg.label === 'open') ev.usedSignature = { jobId: id.toString(), action, signer: 'installer', nonce: s.nonce, signature: s.signature };
+    ctx.log(`${cfg.label}: ${action} signed by ${s.signer.role} (ML-DSA-87, ${hexToBytes(s.signature).length} bytes): ${r.hash}`);
+  }
+
+  for (const wh of cfg.readingsWh) {
+    const readAt = await ctx.evm.timestamp();
+    const s = await signedStep(ctx, at, p, id, 'Production', BigInt(wh), readAt);
+    const data = encodeFunctionData({ abi: ctx.art.abi, functionName: 'reportProduction', args: [id, BigInt(wh), readAt, s.signature] });
+    const r = await simulateAndSend(ctx, at, p.homeowner, data, BigInt(g.reading));
+    const rel = eventArgs(ctx, at, r.logs, 'Released');
+    rec.steps.push({ step: 'Production', signer: 'meter', evm_tx: r.hash, block: Number(r.blockNumber), gasUsed: Number(r.gasUsed), window_tx: w.tx, nonce: s.nonce, messageHash: keccak256(s.message), signatureHash: keccak256(s.signature), cumulativeWh: wh, readAt: Number(readAt), ...(rel ? { paidWei: String(rel.paid) } : {}) });
+    ctx.log(`${cfg.label}: meter reading ${wh} Wh${rel ? ' reached the target, rest released' : ''}: ${r.hash}`);
+  }
+
+  if (cfg.stopAfter) {
+    await waitForChainTime(ctx, deadline);
+    const gas = BigInt(g.refund);
+    const w2 = await openWindow(ctx, p.homeowner, [{ gas }], [at]);
+    rec.windows.push(w2);
+    const r = await simulateAndSend(ctx, at, p.homeowner, encodeFunctionData({ abi: ctx.art.abi, functionName: 'refund', args: [id] }), gas);
+    const ea = eventArgs(ctx, at, r.logs, 'Refunded');
+    rec.steps.push({ step: 'refund', evm_tx: r.hash, block: Number(r.blockNumber), gasUsed: Number(r.gasUsed), window_tx: w2.tx, paidWei: String(ea?.amount ?? '') });
+    ctx.log(`${cfg.label}: deadline passed, refunded: ${r.hash}`);
+  }
+
+  const final = await jobOf(ctx, at, p.homeowner.evm, id);
+  rec.finalStage = STAGES[final.stage] ?? String(final.stage);
+  return rec;
+}
+
+/** One refusal read with eth_call. Anything other than the wanted error throws. */
+export async function probe(ctx: IkrarCtx, at: Hex, from: Hex, fn: string, args: unknown[], want: string, value = 0n): Promise<{ reason: string; block: number }> {
+  const block = Number(await ctx.evm.blockNumber());
+  const r = await ctx.evm.call({ from, to: at, data: encodeFunctionData({ abi: ctx.art.abi, functionName: fn, args }), ...(value ? { value } : {}) });
+  if (r.ok) throw new Error(`Ikrar accepted ${fn} that should be refused with ${want}`);
+  const reason = errorName(ctx.art.abi, r.data);
+  if (reason !== want) throw new Error(`${fn} reverted with ${reason}, not ${want}`);
+  return { reason, block };
+}
+
+/** The refusals the page also runs live, recorded once against the open job. */
+export async function recordProbes(ctx: IkrarCtx, ev: Evidence, at: Hex, p: Parties & { keyless: Actor }): Promise<void> {
+  const open = ev.jobs.find((j) => j.label === 'open');
+  if (!open || !ev.usedSignature) throw new Error('run the open job first');
+  const id = BigInt(open.id);
+  const job = await jobOf(ctx, at, p.homeowner.evm, id);
+  const wh = job.lastWh + 100n;
+  const readAt = await ctx.evm.timestamp();
+  const msg = milestoneMessage({ chainId: ctx.config.evmId, contract: at, jobId: id, action: 'Production', signer: p.meter.evm, nonce: job.nonce, cumulativeWh: wh, readAt });
+  const rows: [string, string, Hex, string, unknown[], string, bigint?][] = [
+    ['forged', 'a meter reading signed with an ML-DSA-87 key that is not the meter\'s registered key', p.homeowner.evm, 'reportProduction', [id, wh, readAt, forgedSignature(msg)], 'BadSignature'],
+    ['replay', 'the installer\'s real M1 signature, already used on chain, sent again as a meter reading', p.homeowner.evm, 'reportProduction', [id, wh, readAt, ev.usedSignature.signature], 'BadSignature'],
+    ['wrong-signer', 'a meter reading signed by the homeowner\'s registered key instead of the meter\'s', p.homeowner.evm, 'reportProduction', [id, wh, readAt, signStep(p.homeowner, msg)], 'BadSignature'],
+    ['keyless-party', 'a new job naming an installer account with no registered ML-DSA-87 key', p.homeowner.evm, 'createJob', [p.keyless.evm, p.meter.evm, 5000n, readAt + 86_400n, 3000, 2000], 'NotQuantumReady', parseEther('0.1')],
+    ['early-refund', 'closing the open job before its deadline', p.homeowner.evm, 'refund', [id], 'NotPastDeadline'],
+  ];
+  for (const [kase, what, from, fn, args, want, value] of rows) {
+    const r = await probe(ctx, at, from, fn, args, want, value ?? 0n);
+    ev.probes.push({ case: kase, what, method: 'eth_call', from, function: fn, jobId: open.id, reason: r.reason, block: r.block });
+    ctx.log(`${kase}: refused with ${r.reason} (eth_call at block ${r.block})`);
+  }
+}
