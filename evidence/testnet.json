@@ -405,5 +405,28 @@
       "refusedBy": "chain",
       "error": "Details: failed to broadcast transaction: the EVM authorisation window for qor14cvwqfxxn38spppl8yrftm0yuhzs5w5xkygug6 does not admit this transaction (remaining: 118 blocks, 1 transactions, 33750 uqor; this transaction needs 1033750 uqor): EVM authorisation window exhausted: EVM authorisation window"
     }
+  ],
+  "demoFunding": [
+    {
+      "to": "demo-homeowner",
+      "address": "qor1hgzewqz52le0nr3fr2ynpewpdwhmexkdnwdx22",
+      "amountQor": "8",
+      "tx": "E16E8E1700B35D5081F6B68C716AB76318E109775C019561BE7D376DFCD995E2",
+      "height": 11152544
+    },
+    {
+      "to": "demo-installer",
+      "address": "qor1d2t5g5zfsz09n7jlvdcjmyl8d76qhuzykdn2da",
+      "amountQor": "0.3",
+      "tx": "0BF024C1AC22818DA3A55DF36AB8D48E4F49F48CCE9E3771D79C6F5C0485FCF8",
+      "height": 11152549
+    },
+    {
+      "to": "demo-meter",
+      "address": "qor1yes7j7tm6n3ujuuk9gv76atmasn9wdsg8ecen4",
+      "amountQor": "0.3",
+      "tx": "46F1691FC4FB8A02A4BDC0ACD19A88C614AA321CE6F20C3A8809FC13F0727B25",
+      "height": 11152554
+    }
   ]
 }

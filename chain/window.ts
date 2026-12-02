@@ -35,7 +35,7 @@ export interface WindowRecord extends TxRecord {
 }
 
 /** Open a window for exactly `calls`, scoped to `targets` (empty only for a deployment). Never widens a live one. */
-export async function openWindow(ctx: EvmCtx, actor: Actor, calls: { gas: bigint; value?: bigint }[], targets: Hex[]): Promise<WindowRecord> {
+export async function openWindow(ctx: EvmCtx, actor: Actor, calls: { gas: bigint; value?: bigint }[], targets: Hex[], blocks = ctx.config.window.blocks): Promise<WindowRecord> {
   // A live window is never widened or replaced: wait for it to end (bounded), then open the new one.
   for (let i = 0; ; i++) {
     const before = await ctx.lane.window(actor.cosmos);
@@ -47,7 +47,7 @@ export async function openWindow(ctx: EvmCtx, actor: Actor, calls: { gas: bigint
   const maxValue = windowValue(calls, BigInt(ctx.config.evmFees.maxFeePerGasWei));
   const msg = openEvmWindowMsg({
     sender: actor.cosmos,
-    blocks: ctx.config.window.blocks,
+    blocks,
     maxTxs: calls.length,
     maxValue: maxValue.toString(),
     ...(targets.length ? { allowedTargets: targets } : {}),
@@ -56,7 +56,7 @@ export async function openWindow(ctx: EvmCtx, actor: Actor, calls: { gas: bigint
   const after = await ctx.lane.window(actor.cosmos);
   if (!after.live) throw new Error(`${actor.role}: window ${rec.tx} left no live window`);
   ctx.log(`${actor.role}: window for ${calls.length} tx, ${maxValue} uqor, targets [${targets.join(', ')}]: ${rec.tx}`);
-  return { ...rec, blocks: ctx.config.window.blocks, maxTxs: calls.length, maxValueUqor: maxValue.toString(), allowedTargets: targets };
+  return { ...rec, blocks, maxTxs: calls.length, maxValueUqor: maxValue.toString(), allowedTargets: targets };
 }
 
 /** Sign at the current nonce (opening a window advances it), send with an explicit gas limit, require success. */

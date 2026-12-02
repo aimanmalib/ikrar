@@ -5,6 +5,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import type { Hex } from 'viem';
 import { checkCase, jobOf, LIVE_CASES, type CaseName, type Evidence, type IkrarCtx } from '../chain/ikrar.js';
 import { STAGES } from '../chain/message.js';
+import type { Runner } from './run.js';
 
 /**
  * The demo server: the static page, the recorded evidence with the live state of each job, and the live refusal
@@ -20,6 +21,7 @@ export interface AppOptions {
   contract: () => string;
   /** Live checks per client per minute. */
   checksPerMinute: number;
+  runner?: Runner;
   now?: () => number;
 }
 
@@ -115,8 +117,10 @@ function sendFile(req: IncomingMessage, res: ServerResponse, file: string): void
   createReadStream(file).pipe(res);
 }
 
-/** Client key for the rate limit: the first X-Forwarded-For hop set by the reverse proxy, else the socket. */
+/** Client key for the rate limits: Cloudflare's client address, else the first X-Forwarded-For hop, else the socket. */
 export function clientKey(req: IncomingMessage): string {
+  const cf = req.headers['cf-connecting-ip'];
+  if (typeof cf === 'string' && cf) return cf;
   const xff = req.headers['x-forwarded-for'];
   const first = (Array.isArray(xff) ? xff[0] : xff)?.split(',')[0]?.trim();
   return first || req.socket.remoteAddress || '?';
@@ -171,6 +175,19 @@ export function createApp(o: AppOptions) {
     try {
       if (url.pathname === '/healthz') return json(res, 200, { ok: true });
       if (url.pathname === '/api/state' && req.method === 'GET') return json(res, 200, await state());
+      if (url.pathname === '/api/run' && req.method === 'POST') {
+        if (!o.runner) return json(res, 503, { error: 'the run button is not available on this server' });
+        const r = await o.runner.start(clientKey(req));
+        return r.ok ? json(res, r.joined ? 200 : 202, { run: r.run, joined: r.joined }) : json(res, r.status, { error: r.error });
+      }
+      if (url.pathname === '/api/run' && req.method === 'GET') {
+        if (!o.runner) return json(res, 200, { available: false, reason: 'not available', running: null, recent: [] });
+        return json(res, 200, { ...o.runner.status(), recent: o.runner.recent().slice(0, 5) });
+      }
+      if (url.pathname.startsWith('/api/run/') && req.method === 'GET') {
+        const run = o.runner?.get(url.pathname.slice('/api/run/'.length));
+        return run ? json(res, 200, run) : json(res, 404, { error: 'unknown run' });
+      }
       if (url.pathname.startsWith('/api/check/') && req.method === 'POST') {
         const kase = url.pathname.slice('/api/check/'.length) as CaseName;
         if (!(LIVE_CASES as readonly string[]).includes(kase)) return json(res, 404, { error: 'unknown check' });

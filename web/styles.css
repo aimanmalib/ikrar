@@ -127,3 +127,11 @@ section { padding-block: 48px; }
 .win-refused li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 2px; background: var(--refuse); }
 .case .why { margin: 0; font-size: 0.95rem; color: var(--ink); }
 .case .why a { color: var(--panel); }
+.run-box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.run-box .btn { border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+.run-box .btn[disabled] { opacity: 0.6; cursor: progress; }
+.run-status { margin: 14px 0 6px; font-weight: 600; min-height: 1.5em; overflow-wrap: anywhere; }
+.run-status.done { color: var(--sun-ink); }
+.run-status.failed { color: var(--refuse); }
+.run-steps li.wait { color: var(--muted); }
+.run-steps li.wait::before { background: transparent; border: 2px dashed var(--line); }

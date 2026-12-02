@@ -13,7 +13,7 @@ cd "$(dirname "$0")"
 : "${IKRAR_DOMAIN:?}" "${IKRAR_NETWORK:?}" "${IKRAR_VIDEO_DIR:?}" "${PROXY_CONTAINER:?}" "${PROXY_DYNAMIC_DIR:?}" "${CERT_RESOLVER:?}"
 BUILD_CMD=${BUILD_CMD:-docker build}
 MIN_FREE_GB=${MIN_FREE_GB:-20}
-export IKRAR_NETWORK IKRAR_VIDEO_DIR
+export IKRAR_NETWORK IKRAR_VIDEO_DIR IKRAR_SECRETS_DIR
 DC="docker compose -f compose.yaml"
 URL="https://$IKRAR_DOMAIN"
 HOLDER=ikrar-undo

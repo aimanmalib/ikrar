@@ -140,6 +140,7 @@ async function runCase(c, btn, out) {
 
 function render() {
   renderCases();
+  renderRun();
   if (!state) return;
   renderMeter();
   renderJobs();
@@ -161,6 +162,91 @@ async function loadState() {
   }
 }
 
+
+// ---------- Run a job now ----------
+let runId = null;
+let runTimer = null;
+let lastRun = null;
+
+const RUN_STEPS = ['window', 'create', 'Install', 'Commission', 'Production'];
+
+function renderRun(run, note) {
+  lastRun = run ?? lastRun;
+  const r = lastRun;
+  const status = $('#run-status');
+  const list = $('#run-steps');
+  if (!r) { list.replaceChildren(); return; }
+  const done = new Map(r.steps.map((s) => [s.step, s]));
+  list.replaceChildren(...RUN_STEPS.map((name) => {
+    const s = done.get(name);
+    if (!s) return el('li', { class: 'wait' }, el('span', { class: 'step-name' }, t(`run.step.${name}`)), el('span', { class: 'step-detail' }, t('run.waiting')));
+    const bits = [];
+    if (s.window) bits.push(t('run.window', { txs: s.window.maxTxs, cap: (Number(s.window.maxValueUqor) / 1e6).toLocaleString() }));
+    if (s.signatureBytes) bits.push(t('run.sig', { bytes: s.signatureBytes.toLocaleString(), signer: t(`run.who.${s.signer}`) }));
+    const link = s.step === 'window'
+      ? el('a', { href: `${state?.explorer ?? 'https://explore.qore.network'}/tx/${s.tx}${state?.explorerQuery ?? ''}`, rel: 'noopener', target: '_blank' }, `${t('step.tx')} ${short(s.tx)}`)
+      : el('a', { href: txUrl(s.tx), rel: 'noopener', target: '_blank' }, `${t('step.tx')} ${short(s.tx)}`);
+    const amount = s.paidWei && s.paidWei !== '0' ? el('span', { class: 'amount' }, ' ' + t('step.paid', { amount: qor(s.paidWei) })) : null;
+    return el('li', { class: s.paidWei && s.paidWei !== '0' ? 'paid' : '' }, el('span', { class: 'step-name' }, t(`run.step.${name}`)), amount,
+      el('span', { class: 'step-detail' }, bits.join(' · ') + (bits.length ? ' · ' : ''), link));
+  }));
+  status.className = 'run-status' + (r.status === 'done' ? ' done' : r.status === 'failed' ? ' failed' : '');
+  status.textContent = r.status === 'done' ? t('run.done', { id: r.jobId, n: r.steps.length })
+    : r.status === 'failed' ? t('run.failed', { error: r.error ?? '' })
+    : (note ?? t('run.running'));
+  $('#run-btn').disabled = r.status === 'running';
+}
+
+async function pollRun(note) {
+  clearTimeout(runTimer);
+  try {
+    const r = await fetch(`/api/run/${runId}`);
+    if (r.ok) {
+      const run = await r.json();
+      renderRun(run, note);
+      if (run.status === 'running') { runTimer = setTimeout(() => pollRun(note), 2000); return; }
+      if (run.status === 'done') loadState();
+    }
+  } catch { runTimer = setTimeout(() => pollRun(note), 4000); }
+}
+
+async function startRun() {
+  const btn = $('#run-btn');
+  btn.disabled = true;
+  $('#run-status').className = 'run-status';
+  $('#run-status').textContent = t('run.running');
+  try {
+    const r = await fetch('/api/run', { method: 'POST' });
+    const body = await r.json();
+    if (!r.ok) {
+      $('#run-status').className = 'run-status failed';
+      $('#run-status').textContent = body.error ?? String(r.status);
+      btn.disabled = false;
+      return;
+    }
+    runId = body.run.id;
+    renderRun(body.run, body.joined ? t('run.joined') : undefined);
+    pollRun(body.joined ? t('run.joined') : undefined);
+  } catch (e) {
+    $('#run-status').textContent = t('cheat.failed', { error: String(e.message || e) });
+    btn.disabled = false;
+  }
+}
+
+async function loadRun() {
+  try {
+    const r = await fetch('/api/run');
+    const body = await r.json();
+    if (!body.available) {
+      $('#run-btn').disabled = true;
+      $('#run-status').textContent = t('run.unavailable', { reason: body.reason ?? '' });
+      return;
+    }
+    if (body.running) { runId = body.running; pollRun(t('run.joined')); }
+    else if (body.recent?.[0]) renderRun(body.recent[0]);
+  } catch {}
+}
+
 async function main() {
   site = await (await fetch('/site.json')).json();
   $('#code-link').href = site.contractSource;
@@ -172,8 +258,10 @@ async function main() {
     v.addEventListener('loadedmetadata', () => { $('#video-section').hidden = false; });
   }
   $('#lang').addEventListener('click', () => loadLang(lang === 'en' ? 'ms' : 'en'));
+  $('#run-btn').addEventListener('click', startRun);
   await loadLang(pickLang());
   await loadState();
+  loadRun();
 }
 
 main();

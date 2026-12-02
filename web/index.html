@@ -30,7 +30,8 @@
       <h1 data-i18n="hero.title">Pay the solar installer only when the panels produce.</h1>
       <p class="lede" data-i18n="hero.lede"></p>
       <p class="actions">
-        <a class="btn primary" href="#cheat" data-i18n="hero.try">Try to cheat it</a>
+        <a class="btn primary" href="#run" data-i18n="run.button">Run a job now</a>
+        <a class="btn" href="#cheat" data-i18n="hero.try">Try to cheat it</a>
         <a class="btn" id="code-link" href="#" data-i18n="hero.read">Read the code</a>
       </p>
     </div>
@@ -45,6 +46,16 @@
         <span id="meter-target"></span>
       </figcaption>
     </figure>
+  </section>
+
+  <section class="run" id="run" aria-labelledby="run-title">
+    <h2 id="run-title" data-i18n="run.title">Run a job yourself</h2>
+    <p class="section-lede" data-i18n="run.lede"></p>
+    <div class="run-box">
+      <button class="btn primary" id="run-btn" type="button" data-i18n="run.button">Run a job now</button>
+      <p class="run-status" id="run-status" role="status" aria-live="polite"></p>
+      <ol class="steps run-steps" id="run-steps"></ol>
+    </div>
   </section>
 
   <section class="jobs" aria-labelledby="jobs-title">

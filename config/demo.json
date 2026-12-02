@@ -1,0 +1,29 @@
+{
+  "_comment": "Run a job now (server/run.ts, chain/demo.ts): one small job end to end from the demo accounts, which are not the project accounts. Amounts in QOR. Change here, not in code.",
+  "enabled": true,
+  "depositQor": "0.05",
+  "m1Bps": 3000,
+  "m2Bps": 2000,
+  "targetWh": 1000,
+  "readingWh": 1040,
+  "deadlineSeconds": 86400,
+  "gas": {
+    "create": 300000,
+    "step": 350000
+  },
+  "perIpPerHour": 3,
+  "perDay": 30,
+  "floorQor": "2",
+  "keepRuns": 20,
+  "accounts": {
+    "homeowner": 0,
+    "installer": 1,
+    "meter": 2
+  },
+  "funding": {
+    "homeownerQor": "8",
+    "installerQor": "0.3",
+    "meterQor": "0.3"
+  },
+  "windowBlocks": 60
+}

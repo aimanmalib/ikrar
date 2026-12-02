@@ -11,9 +11,13 @@ services:
     environment:
       TZ: UTC
       IKRAR_VIDEO_DIR: /srv/video
+      # The demo accounts' phrase for "Run a job now" (never the project accounts). Absent = the button is off.
+      IKRAR_DEMO_ACCOUNTS: /run/ikrar/demo-accounts.json
     volumes:
       # The demo video: a host folder, read-only, outside the image.
       - ${IKRAR_VIDEO_DIR:?set IKRAR_VIDEO_DIR in deploy/hos.env}:/srv/video:ro
+      # Folder outside the repository holding demo-accounts.json (mode 600, owned by uid 1000). Read-only.
+      - ${IKRAR_SECRETS_DIR:?set IKRAR_SECRETS_DIR in deploy/hos.env}:/run/ikrar:ro
     cpus: 0.5
     mem_limit: 256m
     networks: [proxy]

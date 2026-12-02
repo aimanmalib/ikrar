@@ -6,6 +6,7 @@ import { actorFrom, registerKey, topUp, type Actor } from './actor.js';
 import { loadTestnet } from './config.js';
 import { viemLane } from './evm.js';
 import { loadEvidence, saveEvidence } from './evidence.js';
+import { demoParties as demoPartiesOf, runDemo, type DemoConfig } from './demo.js';
 import { deploy, loadArtifact, recordProbes, runJob, windowRefusals, type IkrarCtx, type JobsConfig } from './ikrar.js';
 import { restLane } from './lane.js';
 
@@ -14,6 +15,12 @@ const cfg = loadTestnet(root);
 const accountsFile = process.env.IKRAR_ACCOUNTS ?? resolve(root, 'state/accounts.json');
 const evidencePath = resolve(root, cfg.evidence);
 const log = (l: string) => console.log(l);
+
+
+const demoFile = process.env.IKRAR_DEMO_ACCOUNTS ?? resolve(root, 'state/demo-accounts.json');
+const demoParties = (file: string, d: DemoConfig) => demoPartiesOf(file, d, cfg);
+const demoCfg = (): DemoConfig => JSON.parse(readFileSync(resolve(root, 'config/demo.json'), 'utf8')) as DemoConfig;
+
 
 async function actors(): Promise<Record<Role, Actor>> {
   const accounts = await deriveRoles(readMnemonic(accountsFile), cfg.accounts);
@@ -96,6 +103,22 @@ async function main(cmd: string | undefined): Promise<void> {
       const at = ev.contract?.address;
       if (!at) throw new Error('deploy first');
       await recordProbes(c, ev, at, a.homeowner);
+    } else if (cmd === 'demo-setup') {
+      // Make the demo phrase once, fund the three demo accounts from the project homeowner, register their keys.
+      if (createAccountsFile(demoFile)) log('made the demo phrase (kept in the demo accounts file, not printed)');
+      const d = demoCfg();
+      const dp = await demoParties(demoFile, d);
+      for (const r of ['homeowner', 'installer', 'meter'] as const) {
+        log(`demo ${r}: ${dp[r].cosmos} ${dp[r].evm}`);
+        const t = await topUp(c, a.homeowner, dp[r], d.funding[`${r}Qor`]);
+        if (t) (ev as unknown as { demoFunding?: unknown[] }).demoFunding = [...((ev as unknown as { demoFunding?: unknown[] }).demoFunding ?? []), { to: `demo-${r}`, address: dp[r].cosmos, amountQor: d.funding[`${r}Qor`], tx: t.tx, height: t.height }];
+        await registerKey(c, dp[r]);
+      }
+    } else if (cmd === 'demo-run') {
+      const at = ev.contract?.address;
+      if (!at) throw new Error('deploy first');
+      const r = await runDemo(c, at, await demoParties(demoFile, demoCfg()), demoCfg(), (s, id) => log(`${s.step} ${id ?? ''} ${s.tx} ${s.paidWei ?? ''}`));
+      log(`job ${r.jobId}: ${r.stage}`);
     } else if (cmd === 'window-refusals') {
       const at = ev.contract?.address;
       if (!at) throw new Error('deploy first');

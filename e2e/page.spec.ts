@@ -36,3 +36,21 @@ test('Bahasa Melayu switch changes the text and survives a reload', async ({ pag
   await expect(page.locator('h1')).toContainText('Bayar pemasang solar');
   await page.locator('#lang').click();
 });
+
+test('a visitor runs a job end to end on the testnet and sees every transaction', async ({ page }, info) => {
+  test.skip(info.project.name !== 'iphone13-webkit', 'one real run per pass: WebKit on iPhone 13');
+  test.setTimeout(150_000);
+  await page.goto('/?lang=en#run');
+  const btn = page.locator('#run-btn');
+  await expect(btn).toBeEnabled({ timeout: 30_000 });
+  await btn.click();
+  const status = page.locator('#run-status');
+  await expect(status).toContainText(/Released\. Job #\d+ paid the installer in full|runs per hour/, { timeout: 120_000 });
+  if (/runs per hour/.test(await status.innerText())) test.skip(true, 'hourly limit for this address reached; the limit itself is covered by test/run.test.ts');
+  const steps = page.locator('#run-steps li');
+  await expect(steps).toHaveCount(5);
+  await expect(page.locator('#run-steps li.wait')).toHaveCount(0);
+  await expect(steps.nth(4)).toContainText('ML-DSA-87 signature, 4,627 bytes, meter');
+  await expect(steps.nth(4).locator('a')).toHaveAttribute('href', /\/tx\/0x[0-9a-f]{64}\?network=testnet$/);
+  await page.locator('#run').screenshot({ path: `test-results/shots/${info.project.name}-run.png` });
+});
