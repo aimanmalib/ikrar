@@ -23,8 +23,51 @@
       "evm": "0x55121A6F2eA410aCAFb9CF40A30EC20A6AA23dEa"
     }
   },
-  "keys": {},
-  "transfers": [],
+  "keys": {
+    "homeowner": {
+      "tx": "005F04AAA6F9418B0D1ACDE8DC1798CB5D3638137296D34E552AACC51F99F28B",
+      "height": 11144001,
+      "gasUsed": 299386
+    },
+    "installer": {
+      "tx": "286440FDC8CDAA008C379AFE23CED1F515FAC15AABA574D12CAA76563014F4C0",
+      "height": 11144006,
+      "gasUsed": 299251
+    },
+    "meter": {
+      "tx": "6254FDAFE0DD0CE9DF99514B48DED202E018119B1DD75A7D36ACBC4247B33ADC",
+      "height": 11144011,
+      "gasUsed": 299251
+    }
+  },
+  "transfers": [
+    {
+      "to": "homeowner",
+      "amountQor": "35",
+      "tx": "9B2AE8419AD30A9647E68F604EF118DB2D96F43F4961BDECD53CEB4D52F11C59",
+      "height": 11143962
+    },
+    {
+      "to": "installer",
+      "amountQor": "1",
+      "tx": "10A1A98F5C059C2D4A7159B22FBE3E3BF1E45DBE31CAC3FEDDFB881988E1CB6E",
+      "height": 11144004
+    },
+    {
+      "to": "meter",
+      "amountQor": "1",
+      "tx": "6CD78FC80B80B8099C7C8B1ABB76E4682F00DF41E99F1B8E9CA2052F331109B3",
+      "height": 11144009
+    }
+  ],
   "jobs": [],
-  "probes": []
+  "probes": [],
+  "contract": {
+    "address": "0x333d6dd1d4df71977235e646d073993f37e6a607",
+    "evm_tx": "0xf84871e87b4e8ad329b84125c0df014b7aca0b4ca8c4daab1efea452390d74dc",
+    "window_tx": "360685566AC5059954D9E3FC0408D4B7997FE483C94DB8765116A8A76E33435A",
+    "block": 11144026,
+    "gasUsed": 1618488,
+    "codeHash": "0xb66bd450f5c91bb6e74c77c683a516f32303695eb0022cf80119fd778c964558"
+  }
 }

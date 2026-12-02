@@ -1,4 +1,4 @@
-import { resolveSignBytesVersion } from '@qorechain/sdk';
+import { deriveUnifiedAccount, resolveSignBytesVersion } from '@qorechain/sdk';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createAccountsFile, deriveRoles, publicView, readMnemonic, ROLES, type Role } from './accounts.js';
@@ -56,7 +56,17 @@ async function main(cmd: string | undefined): Promise<void> {
   const ev = loadEvidence(evidencePath, cfg);
   for (const r of ROLES) ev.accounts[r] = { cosmos: a[r].cosmos, evm: a[r].evm };
   try {
-    if (cmd === 'status') {
+    if (cmd === 'take-funds') {
+      // One transfer from the coordinator's funding account (phrase file outside the repo, IKRAR_FUNDER), signed hybrid.
+      const path = process.env.IKRAR_FUNDER;
+      if (!path) throw new Error('IKRAR_FUNDER is not set');
+      if (ev.transfers.some((t) => t.to === 'homeowner')) throw new Error('funds were already taken once; not sending again');
+      const fa = await deriveUnifiedAccount(readMnemonic(path), 0);
+      const funder = actorFrom('homeowner', fa, cfg.nativeId, await resolveSignBytesVersion({ chainId: cfg.nativeId, rest: cfg.rest }));
+      const amount = process.argv[3] ?? '35';
+      const t = await topUp(c, { ...funder, role: 'funder' as Role }, a.homeowner, amount);
+      if (t) ev.transfers.push({ to: 'homeowner', amountQor: amount, tx: t.tx, height: t.height });
+    } else if (cmd === 'status') {
       for (const r of ROLES) {
         const [bal, st, w] = await Promise.all([c.lane.balance(a[r].cosmos), c.lane.pqcStatus(a[r].cosmos), c.lane.window(a[r].cosmos)]);
         log(`${r.padEnd(10)} ${a[r].cosmos} ${(Number(bal) / 1e6).toFixed(3)} QOR key=${st.registered ? (st.possessionProven === false ? 'unproven' : 'proven') : 'none'} window=${w.live ? 'live' : 'closed'}`);
