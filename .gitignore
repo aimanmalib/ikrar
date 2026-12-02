@@ -1,0 +1,17 @@
+# agent notes stay local (PL-72)
+CLAUDE.md
+CLAUDE.local.md
+NEXT.md
+# secrets and local state
+state/
+.env
+*.env
+!*.env.example
+# build output
+node_modules/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+dist/
+test-results/
+playwright-report/

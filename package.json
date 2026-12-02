@@ -1,0 +1,27 @@
+{
+  "name": "ikrar",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Pay the solar installer only when the panels produce: a post-quantum milestone escrow on the QoreChain testnet.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "accounts": "tsx chain/cli.ts accounts",
+    "chain": "tsx chain/cli.ts",
+    "start": "tsx server/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@qorechain/sdk": "0.14.0",
+    "viem": "2.53.1",
+    "tsx": "4.21.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.1"
+  }
+}
