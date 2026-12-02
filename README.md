@@ -177,9 +177,9 @@ a 1 QOR deposit to Ikrar was refused because it was above the window's value cap
 - **vitest**, 15 tests: message layout, the ABI copy, the server (path traversal, rate limit, video byte ranges,
   the signature it keeps private, versioned asset URLs) and the run button (one run at a time, limits, balance floor,
   off switch, failure) and the classical-key drill endpoint.
-- **Playwright**, 5 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from
+- **Playwright**, 6 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from
   the chain, cheat buttons get `BadSignature` and `WrongStage` with their reasons, no horizontal scroll, the Bahasa
-  Melayu switch, the classical-key drill refused four times, every signature valid in the browser and every altered
+  Melayu switch (including results already on the page), the classical-key drill refused four times, every signature valid in the browser and every altered
   copy rejected, and (WebKit only, one real run per pass) a job run from the page to `Released`.
 - **QoreScan** writes the cryptographic inventory in [`docs/cbom/`](docs/cbom/README.md); CI runs it again on every push.
 - `forge build --deny-warnings` (Foundry's lints), `forge fmt --check`, `tsc`, and `gitleaks` over the history and the

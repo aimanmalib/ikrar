@@ -1,7 +1,7 @@
 # Ikrar — KAD PROJEK (2 Dis 2026, sesi pembina IKRAR)
 
 Salin teks dalam blok kod tepat seperti tertulis (Inggeris). Angka dari `evidence/testnet.json`, `docs/AUDIT.md` dan gerbang
-ujian 2 Dis 2026 ±15:40 UTC (Foundry 29 lulus = 24 unit + 4 fuzz + 3 invarian, vitest 15, Playwright 5 ujian × 2 pelayar).
+ujian 2 Dis 2026 ±15:40 UTC (Foundry 29 lulus = 24 unit + 4 fuzz + 3 invarian, vitest 15, Playwright 6 ujian × 2 pelayar).
 
 **Name**
 ```
