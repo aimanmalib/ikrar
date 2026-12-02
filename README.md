@@ -67,6 +67,21 @@ bash scripts/gerbang-ujian.sh    # forge build + lint, unit/fuzz/invariant tests
 The signer never has to send a transaction. On the testnet the homeowner's account carried all the signatures; the
 installer and the meter only signed. A signature works once, on one job, one step, one contract and one chain.
 
+**What is signed, and where.** The full threat model, with thirteen threats and the test or testnet record for each,
+is in [`docs/threat-model.md`](docs/threat-model.md).
+
+| Action | Signed by | Key | Checked by |
+|---|---|---|---|
+| Open a scoped EVM window | the homeowner | secp256k1 + ML-DSA-87 (hybrid) | the chain |
+| Deposit (`createJob`) | the homeowner sends it | secp256k1, only inside that window | the chain (window) and Ikrar (all three parties quantum-ready) |
+| M1 installed | the installer | ML-DSA-87 | `Ikrar._verify` with `pqcVerify` |
+| M2 commissioned | the homeowner | ML-DSA-87 | `Ikrar._verify` with `pqcVerify` |
+| Meter reading | the meter | ML-DSA-87 | `Ikrar._verify` with `pqcVerify` |
+| Refund after the deadline | nobody | none | `Ikrar.refund` |
+
+A leaked classical key can do nothing outside an open window, and inside one it can only reach Ikrar, where every
+payment needs an ML-DSA-87 signature from the right party.
+
 **Scoped EVM windows.** On QoreChain an EVM transaction is accepted only inside a window opened by a transaction signed
 with both keys (secp256k1 and ML-DSA-87). Ikrar opens each window for exactly the calls it needs: one allowed target,
 the Ikrar contract; a transaction count; and a value cap equal to the deposit plus the gas limit × fee cap of each call
