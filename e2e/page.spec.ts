@@ -9,6 +9,8 @@ test('the page shows the jobs from the chain and a cheat attempt is refused', as
   await expect(page.locator('.job').first()).toContainText('Released to the installer');
   await expect(page.locator('.job').nth(1)).toContainText('Refunded to the homeowner');
   await expect(page.locator('#digits b')).toHaveCount(5);
+  await expect(page.locator('.job a').first()).toHaveAttribute('href', /\/tx\/0x[0-9a-f]{64}\?network=testnet$/);
+  await expect(page.locator('#win-refused li')).toHaveCount(2);
 
   const forged = page.locator('.case').first();
   await forged.getByRole('button').click();
