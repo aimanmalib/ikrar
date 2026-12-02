@@ -144,6 +144,8 @@ contract Ikrar {
         ) revert BadParty();
         if (uint256(m1Bps) + uint256(m2Bps) >= BPS) revert BadShares();
         if (targetWh == 0) revert BadTarget();
+        // Deadlines are days apart; a validator moving the clock by seconds changes nothing that matters.
+        // forge-lint: disable-next-line(block-timestamp)
         if (deadline <= block.timestamp) revert BadDeadline();
         _requireReady(msg.sender);
         _requireReady(installer);
@@ -154,6 +156,8 @@ contract Ikrar {
             homeowner: msg.sender,
             installer: installer,
             meter: meter,
+            // casting to uint128 is safe: msg.value was checked against type(uint128).max above
+            // forge-lint: disable-next-line(unsafe-typecast)
             deposit: uint128(msg.value),
             paid: 0,
             refunded: 0,
@@ -201,6 +205,8 @@ contract Ikrar {
         nonReentrant
     {
         Job storage job = _open(id, Stage.Commissioned);
+        // Deadlines are days apart; a validator moving the clock by seconds changes nothing that matters.
+        // forge-lint: disable-next-line(block-timestamp)
         if (readAt > block.timestamp || readAt < job.lastReadAt || cumulativeWh <= job.lastWh) revert BadReading();
         uint32 n = job.nonce;
         _verify(job.meter, signature, milestoneMessage(id, Action.Production, cumulativeWh, readAt));
@@ -221,9 +227,13 @@ contract Ikrar {
         Job storage job = _job(id);
         Stage s = job.stage;
         if (s != Stage.Funded && s != Stage.Installed && s != Stage.Commissioned) revert WrongStage(id, s);
+        // Deadlines are days apart; a validator moving the clock by seconds changes nothing that matters.
+        // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp <= job.deadline) revert NotPastDeadline(id);
         uint256 rest = _remaining(job);
         job.stage = Stage.Refunded;
+        // casting to uint128 is safe: rest is at most the deposit, a uint128
+        // forge-lint: disable-next-line(unsafe-typecast)
         job.refunded = uint128(rest);
         totalHeld -= rest;
         emit Refunded(id, rest);
@@ -266,6 +276,8 @@ contract Ikrar {
     function _open(uint256 id, Stage stage) private view returns (Job storage job) {
         job = _job(id);
         if (job.stage != stage) revert WrongStage(id, job.stage);
+        // Deadlines are days apart; a validator moving the clock by seconds changes nothing that matters.
+        // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp > job.deadline) revert PastDeadline(id);
     }
 
@@ -274,6 +286,8 @@ contract Ikrar {
     }
 
     function _pay(Job storage job, address to, uint256 amount) private {
+        // casting to uint128 is safe: amount is at most what is left of the deposit, a uint128
+        // forge-lint: disable-next-line(unsafe-typecast)
         job.paid += uint128(amount);
         totalHeld -= amount;
         _send(to, amount);
@@ -281,6 +295,9 @@ contract Ikrar {
 
     function _send(address to, uint256 amount) private {
         if (amount == 0) return;
+        // `to` is a party fixed when the job was created (installer or homeowner), every caller is nonReentrant,
+        // and the job's state is written before this call.
+        // forge-lint: disable-next-line(arbitrary-send-eth, reentrancy-eth)
         (bool ok,) = to.call{value: amount}("");
         if (!ok) revert TransferFailed();
     }

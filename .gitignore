@@ -18,3 +18,4 @@ playwright-report/
 deploy/hos.env
 deploy/CURRENT_TAG
 deploy/PREVIOUS_TAG
+.tools/

@@ -52,7 +52,7 @@ contract IkrarTest is Test, PqcSigner {
     address internal unproven = makeAddr("unproven");
     address internal relayer = makeAddr("relayer");
 
-    uint64 internal constant TARGET = 5_000;
+    uint64 internal constant TARGET = 5000;
     uint256 internal constant DEPOSIT = 10 ether;
 
     event JobCreated(
@@ -120,7 +120,7 @@ contract IkrarTest is Test, PqcSigner {
         assertEq(installer.balance, 5 ether);
 
         vm.warp(block.timestamp + 1 days);
-        _read(id, 2_000, uint64(block.timestamp));
+        _read(id, 2000, uint64(block.timestamp));
         assertEq(installer.balance, 5 ether, "below target pays nothing");
         vm.warp(block.timestamp + 1 days);
         vm.expectEmit(true, false, false, true);
@@ -182,15 +182,15 @@ contract IkrarTest is Test, PqcSigner {
         uint256 id = _create();
         _install(id);
         _commission(id);
-        bytes memory m = ikrar.milestoneMessage(id, Ikrar.Action.Production, 1_000, uint64(block.timestamp));
+        bytes memory m = ikrar.milestoneMessage(id, Ikrar.Action.Production, 1000, uint64(block.timestamp));
         bytes memory sig = sign(meter, m);
-        ikrar.reportProduction(id, 1_000, uint64(block.timestamp), sig);
+        ikrar.reportProduction(id, 1000, uint64(block.timestamp), sig);
         // the same reading again: the nonce moved, so the old signature no longer matches
         vm.expectRevert(Ikrar.BadReading.selector);
-        ikrar.reportProduction(id, 1_000, uint64(block.timestamp), sig);
+        ikrar.reportProduction(id, 1000, uint64(block.timestamp), sig);
         // a higher reading with the old signature
         vm.expectRevert(abi.encodeWithSelector(Ikrar.BadSignature.selector, meter));
-        ikrar.reportProduction(id, 1_001, uint64(block.timestamp), sig);
+        ikrar.reportProduction(id, 1001, uint64(block.timestamp), sig);
     }
 
     function test_signatureForOneJobDoesNotWorkOnAnother() public {
@@ -380,8 +380,8 @@ contract IkrarTest is Test, PqcSigner {
         public
     {
         deposit = uint96(bound(deposit, 1, 50 ether));
-        m1 = uint16(bound(m1, 0, 9_999));
-        m2 = uint16(bound(m2, 0, 9_999 - m1));
+        m1 = uint16(bound(m1, 0, 9999));
+        m2 = uint16(bound(m2, 0, 9999 - m1));
         stopAt = uint8(bound(stopAt, 0, 3));
         wh = uint64(bound(wh, 1, type(uint64).max));
         vm.prank(homeowner);

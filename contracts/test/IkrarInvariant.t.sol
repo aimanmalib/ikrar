@@ -34,8 +34,8 @@ contract Handler is Test, PqcSigner {
 
     function create(uint96 deposit, uint16 m1, uint16 m2, uint64 target) external {
         deposit = uint96(bound(deposit, 1, 20 ether));
-        m1 = uint16(bound(m1, 0, 9_999));
-        m2 = uint16(bound(m2, 0, 9_999 - m1));
+        m1 = uint16(bound(m1, 0, 9999));
+        m2 = uint16(bound(m2, 0, 9999 - m1));
         target = uint64(bound(target, 1, 1e9));
         vm.deal(homeowner, deposit);
         vm.prank(homeowner);
