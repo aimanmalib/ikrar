@@ -13,8 +13,9 @@ I'm a solo builder in Malaysia. Ikrar was built with AI coding agents, and this 
 - **Build.** A second Claude Code session (model Claude Opus 5.5) built the repository from that brief in one day: the
   contract, the Foundry tests, the testnet scripts, the server, the page, the deployment and these documents. It ran
   each step on the testnet itself and recorded the hashes in `evidence/testnet.json`.
-- **Funding and the audit.** The coordinating session funded the testnet account from the faucet and tried the QCAI
-  audit in my dashboard; it stopped at the 150 QOR price (see `docs/AUDIT.md`).
+- **Funding and the audit.** The coordinating session funded the testnet account and ran the QCAI audit in my
+  dashboard on the Testnet; the build session answered each finding
+  (`docs/AUDIT.md`).
 
 ## What the AI wrote
 

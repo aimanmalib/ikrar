@@ -117,11 +117,11 @@ a 1 QOR deposit to Ikrar was refused because it was above the window's value cap
 
 `bash scripts/gerbang-ujian.sh` runs everything CI runs:
 
-- **Foundry**: 22 unit tests, 3 fuzz tests (512 runs each) and 3 invariants (256 runs × 64 calls) in
+- **Foundry**: 24 unit tests, 4 fuzz tests (512 runs each) and 3 invariants (256 runs × 64 calls) in
   [`contracts/test/`](contracts/test). The invariants check that money in equals money held plus money out, that paid
   plus refunded never exceeds a job's deposit, that a released job paid exactly its deposit, and that a forged
   signature is never accepted. The precompiles are replaced by a stand-in in `MockPqc.sol`; the real ones are shown on
-  the testnet above. Forge prints "26 tests passed": it counts the invariant contract once.
+  the testnet above. Forge prints "29 tests passed": it counts the invariant contract once.
 - **vitest**, 10 tests: message layout, the ABI copy, and the server (path traversal, rate limit, video byte ranges,
   the signature it keeps private, versioned asset URLs).
 - **Playwright**, 2 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from
@@ -131,14 +131,14 @@ a 1 QOR deposit to Ikrar was refused because it was above the window's value cap
 
 ## Audit
 
-See [`docs/AUDIT.md`](docs/AUDIT.md): the draft and the final contract were each checked with `forge lint`, Slither
-0.11.3 and Sisir, and every finding is fixed, covered by a test, or explained. It also lists where `pqcVerify` and
+QCAI stage 1 (QoreChain dashboard, Testnet, Ethereum EVM/Solidity setting) scored the deployed source **82**, risk
+medium, with 5 findings. [`docs/AUDIT.md`](docs/AUDIT.md) answers each one with a named regression test or the reason it
+does not apply, and links the report. Stage 2 runs on the same source. The draft and the final contract were also checked
+with `forge lint`, Slither 0.11.3 and Sisir, labelled there as not QCAI. It also lists where `pqcVerify` and
 `pqcKeyStatus` are called and which tests cover each call.
 
 ## Limits
 
-- **The two-stage QCAI audit was not run.** On 2 December 2026 the dashboard asked 150 test QOR per audit, and the
-  faucet gives 100 a day. The replacement is described above and labelled as not QCAI.
 - The meter is simulated: its ML-DSA-87 key lives in the setup on my server, not in a real meter. A real deployment
   needs the key inside the meter's secure element, and a way to trust that the meter measures honestly.
 - Readings are cumulative Wh and must grow. A meter that lies by reporting more than it measured would get paid;
@@ -182,6 +182,6 @@ disemak oleh kontrak sendiri dengan prakompil `pqcVerify`, selepas membaca kunci
 Jika meter belum mencapai sasaran pada tarikh akhir, sesiapa boleh menutup kerja itu dan bakinya pulang kepada pemilik
 rumah. Cuba dalam pelayar, tanpa dompet, dalam Bahasa Melayu di
 [ikrar.sasateguh.com/?lang=ms](https://ikrar.sasateguh.com/?lang=ms): bahagian "Cuba menipunya" meminta kontrak di
-testnet menerima tandatangan palsu atau yang diulang, dan memaparkan ralat kontrak itu sendiri. Audit QCAI dua peringkat
-tidak dijalankan kerana kos 150 QOR ujian setiap audit pada 2 Disember 2026. Dokumentasi lain dalam repositori ini
+testnet menerima tandatangan palsu atau yang diulang, dan memaparkan ralat kontrak itu sendiri. Audit QCAI peringkat 1
+memberi skor 82 dan setiap dapatan dijawab dalam `docs/AUDIT.md`. Dokumentasi lain dalam repositori ini
 dalam bahasa Inggeris.

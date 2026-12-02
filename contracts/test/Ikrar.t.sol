@@ -42,6 +42,44 @@ contract Refuser {
     }
 }
 
+/// An installer contract that tries every state-changing entry point again while it is being paid (QCAI stage 1, finding 1).
+contract ReentrantInstaller {
+    Ikrar internal ikrar;
+    uint256 internal id;
+    bytes internal sig;
+    uint256 public attempts;
+    uint256 public successes;
+
+    constructor(Ikrar ikrar_) {
+        ikrar = ikrar_;
+    }
+
+    function arm(uint256 id_, bytes calldata sig_) external {
+        id = id_;
+        sig = sig_;
+    }
+
+    receive() external payable {
+        if (attempts > 0) return;
+        attempts = 1;
+        try ikrar.confirmInstalled(id, sig) {
+            successes++;
+        } catch {}
+        try ikrar.confirmCommissioned(id, sig) {
+            successes++;
+        } catch {}
+        try ikrar.reportProduction(id, 1, uint64(block.timestamp), sig) {
+            successes++;
+        } catch {}
+        try ikrar.refund(id) {
+            successes++;
+        } catch {}
+        try ikrar.createJob{value: 0}(address(1), address(2), 1, uint64(block.timestamp + 1), 0, 0) {
+            successes++;
+        } catch {}
+    }
+}
+
 contract IkrarTest is Test, PqcSigner {
     Ikrar internal ikrar;
 
@@ -428,5 +466,48 @@ contract IkrarTest is Test, PqcSigner {
         _read(id, wh, uint64(block.timestamp));
         assertEq(uint8(ikrar.jobOf(id).stage), uint8(Ikrar.Stage.Commissioned));
         assertEq(installer.balance, 5 ether);
+    }
+
+    // ---------- QCAI stage 1 regressions (docs/AUDIT.md) ----------
+
+    /// Finding 1 (HIGH, reentrancy): a payee that calls back into every entry point while it is paid gets nothing.
+    function test_qcai1_reentrantInstallerCannotReenterAnyEntryPoint() public {
+        ReentrantInstaller bad = new ReentrantInstaller(ikrar);
+        register(address(bad), 21);
+        vm.prank(homeowner);
+        uint256 id = ikrar.createJob{value: DEPOSIT}(address(bad), meter, TARGET, _deadline(), 3000, 2000);
+        bytes memory sig = sign(address(bad), ikrar.milestoneMessage(id, Ikrar.Action.Install, 0, 0));
+        bad.arm(id, sig);
+        ikrar.confirmInstalled(id, sig);
+        assertEq(bad.attempts(), 1, "the payee did try");
+        assertEq(bad.successes(), 0, "every re-entry was refused");
+        assertEq(address(bad).balance, 3 ether, "paid M1 once");
+        assertEq(ikrar.totalHeld(), DEPOSIT - 3 ether);
+        assertEq(uint8(ikrar.jobOf(id).stage), uint8(Ikrar.Stage.Installed));
+    }
+
+    /// Finding 2 (MEDIUM, overflow): the largest deposit times the largest share fits in uint256 with room to spare,
+    /// and createJob refuses shares that add up to 100% or more.
+    function testFuzz_qcai2_sharesNeverOverflow(uint128 deposit, uint16 m1, uint16 m2) public {
+        deposit = uint128(bound(deposit, 1, type(uint128).max));
+        m1 = uint16(bound(m1, 0, 9999));
+        m2 = uint16(bound(m2, 0, 9999 - m1));
+        vm.deal(homeowner, deposit);
+        vm.prank(homeowner);
+        uint256 id = ikrar.createJob{value: deposit}(installer, meter, TARGET, _deadline(), m1, m2);
+        _install(id);
+        _commission(id);
+        _read(id, TARGET, uint64(block.timestamp));
+        assertEq(installer.balance, deposit, "all of it, never more");
+    }
+
+    function test_qcai2_sharesOfOneHundredPercentOrMoreAreRefused() public {
+        uint64 d = _deadline();
+        vm.startPrank(homeowner);
+        vm.expectRevert(Ikrar.BadShares.selector);
+        ikrar.createJob{value: 1 ether}(installer, meter, TARGET, d, type(uint16).max, type(uint16).max);
+        vm.expectRevert(Ikrar.BadShares.selector);
+        ikrar.createJob{value: 1 ether}(installer, meter, TARGET, d, 10_000, 0);
+        vm.stopPrank();
     }
 }

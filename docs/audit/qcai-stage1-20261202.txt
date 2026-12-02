@@ -1,0 +1,41 @@
+QCAI (dashboard.qorechain.io/audit, Testnet, Ethereum EVM/Solidity) — Ikrar stage 1 — 2026-12-02 (UTC)
+Sumber: contracts/src/Ikrar.sol @ 53fb64a, sha256 b6df07e3619372c3
+
+Security Report
+Export PDF
+82
+SECURITY SCORE
+MEDIUM
+RISK LEVEL
+Not scored
+QUANTUM SAFE
+Executive Summary
+
+The Ikrar contract implements a milestone-based escrow system for rooftop solar installations with quantum-resistant signatures. It has several medium-severity issues including potential reentrancy risks, integer overflow concerns, and unchecked external calls. The contract also has some minor logic flaws related to timestamp dependency and gas efficiency. Overall, while functional, it requires improvements in security and robustness.
+
+Vulnerabilities Found
+5 Issues
+Potential Reentrancy via External Calls
+HIGH
+
+The contract uses a nonReentrant modifier but the _send function performs a low-level call without proper reentrancy guards. If the recipient is a malicious contract, it could potentially re-enter the contract during the transfer.
+
+Potential Overflow in Calculation
+MEDIUM
+
+In the confirmInstalled and confirmCommissioned functions, there's a calculation using uint256(job.deposit) * job.m1Bps / BPS. While the values are checked to prevent overflow in deposit, the intermediate multiplication could still overflow if m1Bps or m2Bps are very large.
+
+Unchecked Return Value from Low-Level Call
+MEDIUM
+
+The _send function uses a low-level call without checking the return value properly. Although it checks for success, it doesn't handle potential revert scenarios from the recipient contract.
+
+Timestamp Dependency
+LOW
+
+The contract relies on block.timestamp for deadline validation. This can be manipulated by miners to some extent, though the comment notes that 'Deadlines are days apart; a validator moving the clock by seconds changes nothing that matters.'
+
+Potential Gas Limit Issues
+INFO
+
+The contract uses dynamic arrays and complex data structures which might cause gas issues under certain conditions, especially with large numbers of jobs.

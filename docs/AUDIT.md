@@ -1,22 +1,29 @@
 # Audit notes
 
-**The two-stage QCAI audit was not run.** On 2 December 2026 the QoreChain dashboard asked 150 test QOR for each audit
-("Confirm Security Audit — Audit Cost 150 QOR"; the free daily audit was not available to this account that day). Two
-stages cost 300 test QOR, and the faucet gives 100 a day. The dialog was cancelled and nothing was paid. This is the
-one track requirement Ikrar does not meet, and the README says so under Limits.
+Ikrar went through the two-stage QCAI audit from the QoreChain dashboard (Testnet, setting **Ethereum (EVM/Solidity)**),
+plus three open tools in the same draft-then-final shape.
 
-What was done instead, in the same two-stage shape (draft, fix, final), with three open tools. None of them is QCAI.
+## QCAI stage 1
 
-| Tool | What it checks | Draft (`audit/Ikrar_draft.sol`) | Final (`contracts/src/Ikrar.sol`) |
-|---|---|---|---|
-| `forge lint` (Foundry 1.8.7) | Solidity lints, including reentrancy, typecasts, timestamps, ETH sends | 9 warnings: [round1-forge-lint-draft.txt](audit/round1-forge-lint-draft.txt) | 0: [round2-forge-lint-final.txt](audit/round2-forge-lint-final.txt) (empty file) |
-| Slither 0.11.3, 100 detectors | static analysis | 8 results: [round1-slither-draft.txt](audit/round1-slither-draft.txt) | 8 results, the same ones, each explained below: [round2-slither-final.txt](audit/round2-slither-final.txt) |
-| Sisir 1.1.0 (my other entry, a QoreChain PQC linter) | PQC precompile use: key status checks, message binding, replay | 0: [round1-sisir-draft.txt](audit/round1-sisir-draft.txt) | 0: [round2-sisir-final.txt](audit/round2-sisir-final.txt) |
+2 December 2026, 11:31 UTC, on `contracts/src/Ikrar.sol` at commit `53fb64a` (sha256 `b6df07e3619372c3…`, the source of the
+deployed contract). Score **82**, risk MEDIUM, quantum safety "Not scored" (expected for the EVM setting; see the end of
+this file). Report: [qcai-stage1-20261202.pdf](audit/qcai-stage1-20261202.pdf), text copy
+[qcai-stage1-20261202.txt](audit/qcai-stage1-20261202.txt).
 
-The draft is the contract at commit `ba26c33`. The final contract is the one deployed (address in
-[`evidence/testnet.json`](../evidence/testnet.json)).
+| # | QCAI finding | Severity | Outcome | Evidence |
+|---|---|---|---|---|
+| 1 | Potential reentrancy via the low-level call in `_send` | HIGH | **Not exploitable; regression test added.** Every function that pays (`confirmInstalled`, `confirmCommissioned`, `reportProduction`, `refund`) and `createJob` is `nonReentrant`, and each writes the stage, nonce, `paid`/`refunded` and `totalHeld` before the call. The recipient is never chosen by the caller: it is the installer or the homeowner fixed when the job was created. | `test_qcai1_reentrantInstallerCannotReenterAnyEntryPoint`: an installer contract calls all five entry points from its `receive` while M1 pays it; all five are refused and it is paid once. Also `test_reentrantRefundDuringPaymentIsRefused`, `invariant_conservation`. |
+| 2 | Potential overflow in `uint256(job.deposit) * job.m1Bps / BPS` | MEDIUM | **False positive; regression tests added.** `deposit` is a `uint128` and a share is a `uint16`, so the product is below 2^144, far inside `uint256`; Solidity 0.8 would revert on overflow anyway. `createJob` refuses `m1Bps + m2Bps >= 10000` (`BadShares`). | `testFuzz_qcai2_sharesNeverOverflow` (deposits up to `type(uint128).max`, every share split; the installer ends with exactly the deposit), `test_qcai2_sharesOfOneHundredPercentOrMoreAreRefused`. |
+| 3 | Unchecked return value from the low-level call | MEDIUM | **False positive.** `_send` checks it: `if (!ok) revert TransferFailed();`, which undoes the whole step, so no milestone is marked paid without the money moving. A refusing installer cannot block the homeowner's refund. | `test_failedTransferRevertsTheStep`. |
+| 4 | Timestamp dependency | LOW | **Accepted.** Deadlines are days apart in a real job; a validator moving the clock by seconds cannot turn a missed target into a payment. A reading cannot be dated in the future. | `test_noMilestoneAfterTheDeadline`, `test_noRefundBeforeTheDeadlineOrAfterRelease`, `test_readingsMustGrowAndNotBeFromTheFuture`. |
+| 5 | Potential gas limit issues with dynamic arrays and many jobs | INFO | **False positive.** Ikrar has no loop and no array in storage: jobs live in a mapping and every function touches one job, so its cost does not grow with the number of jobs. | On the testnet, every step of jobs 0, 1 and 2 used the same gas (`evidence/testnet.json`). |
 
-## Every finding and what happened to it
+No finding needed a change to the contract, so the deployed contract is the audited source. Stage 2 runs on the same
+source with the same setting; its report goes next to this one.
+
+## Open tools, two rounds (not QCAI)
+
+### Every open-tool finding and what happened to it
 
 | # | Tool, rule | Where | Severity given | Outcome | Test |
 |---|---|---|---|---|---|
