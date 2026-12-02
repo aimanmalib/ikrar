@@ -8,5 +8,5 @@
 - Testnet setup in `chain/`: key registration with proof of possession, scoped EVM windows, three jobs and the
   recorded refusals in `evidence/testnet.json`.
 - QCAI stage 1 (score 82, 5 findings): each answered in `docs/AUDIT.md`; regression tests for the reentrancy and
-  overflow findings. No contract change.
+  overflow findings. No contract change. QCAI stage 2 on the same source: score 78, each finding answered.
 - Demo at ikrar.sasateguh.com, in English and Bahasa Melayu, with live `eth_call` refusal checks.

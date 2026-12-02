@@ -26,7 +26,7 @@ Try it without a wallet at ikrar.sasateguh.com. The meter at the top reads an op
 
 Every call goes through a scoped EVM window: one allowed target (the Ikrar contract), a transaction count and a value cap. In such a window the chain itself refused a transfer to another address and a deposit above the cap.
 
-QCAI stage 1 scored the deployed source 82 with 5 findings. docs/AUDIT.md answers each one with a named regression test or the reason it does not apply.
+QCAI stage 1 scored the deployed source 82 and stage 2, on the same source, 78. docs/AUDIT.md answers each of their findings with a named regression test or the reason it does not apply.
 
 Limits: the meter is simulated, and its key lives on my server. Ikrar proves who signed a reading, not that the reading is true. Testnet only.
 
@@ -47,7 +47,7 @@ Kit: @qorechain/sdk 0.14.0 for key registration, proof of possession, ML-DSA-87 
 
 Tests: 24 unit tests, 4 fuzz tests and 3 invariants in Foundry (money in equals money held plus money out; paid plus refunded never exceeds a deposit; a forged signature is never accepted), 10 vitest tests for the server, and Playwright on Chromium and WebKit (iPhone 13) against the live site. CI runs Foundry's lints with warnings as errors, and gitleaks.
 
-Audit: QCAI stage 1 (Testnet, Ethereum EVM/Solidity) scored 82; each finding is answered in docs/AUDIT.md, with regression tests for the reentrancy and overflow findings. Forge lint, Slither and Sisir ran on the draft and the final contract.
+Audit: QCAI in two stages (Testnet, Ethereum EVM/Solidity) on the deployed source scored 82 and 78; each finding is answered in docs/AUDIT.md, with regression tests for the reentrancy and overflow findings. Forge lint, Slither and Sisir ran on the draft and the final contract.
 
 Credit: QoreChain's build-before-qday examples (Apache-2.0), Workshop 2 vault for the precompile pattern and the audit layout; my own fest entry Sisir (Apache-2.0) for the key status decoding, the chain helpers and the deploy script.
 ```

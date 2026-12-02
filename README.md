@@ -133,7 +133,7 @@ a 1 QOR deposit to Ikrar was refused because it was above the window's value cap
 
 QCAI stage 1 (QoreChain dashboard, Testnet, Ethereum EVM/Solidity setting) scored the deployed source **82**, risk
 medium, with 5 findings. [`docs/AUDIT.md`](docs/AUDIT.md) answers each one with a named regression test or the reason it
-does not apply, and links the report. Stage 2 runs on the same source. The draft and the final contract were also checked
+does not apply, and links the report. Stage 2, on the same source with the same setting, scored **78** with 5 findings (two repeated, one similar, two new), each answered in the same file. The draft and the final contract were also checked
 with `forge lint`, Slither 0.11.3 and Sisir, labelled there as not QCAI. It also lists where `pqcVerify` and
 `pqcKeyStatus` are called and which tests cover each call.
 

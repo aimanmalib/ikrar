@@ -18,8 +18,25 @@ this file). Report: [qcai-stage1-20261202.pdf](audit/qcai-stage1-20261202.pdf), 
 | 4 | Timestamp dependency | LOW | **Accepted.** Deadlines are days apart in a real job; a validator moving the clock by seconds cannot turn a missed target into a payment. A reading cannot be dated in the future. | `test_noMilestoneAfterTheDeadline`, `test_noRefundBeforeTheDeadlineOrAfterRelease`, `test_readingsMustGrowAndNotBeFromTheFuture`. |
 | 5 | Potential gas limit issues with dynamic arrays and many jobs | INFO | **False positive.** Ikrar has no loop and no array in storage: jobs live in a mapping and every function touches one job, so its cost does not grow with the number of jobs. | The code: no `for` or `while` in `Ikrar.sol`. (The testnet gas figures in `evidence/testnet.json` are exactly half of each call's gas limit, the amount the chain charges at least, so they cannot show growth either way.) |
 
-No finding needed a change to the contract, so the deployed contract is the audited source. Stage 2 runs on the same
-source with the same setting; its report goes next to this one.
+No finding needed a change to the contract, so the deployed contract is the audited source. Stage 2 ran on the same
+source with the same setting; see below.
+
+## QCAI stage 2
+
+2 December 2026, 12:12 UTC, same setting, same source (sha256 `b6df07e3619372c3…`; the contract did not change between
+the stages because no stage 1 finding needed a code change). Score **78**, risk MEDIUM. Report:
+[qcai-stage2-20261202.pdf](audit/qcai-stage2-20261202.pdf), text copy [qcai-stage2-20261202.txt](audit/qcai-stage2-20261202.txt).
+
+The same source scored 82 in stage 1 and 78 in stage 2, with a partly different list of findings: the AI audit does not
+give the same answer twice. Each finding is answered on its own merits.
+
+| # | QCAI finding | Severity | Seen in stage 1 | Outcome | Evidence |
+|---|---|---|---|---|---|
+| 1 | Reentrancy via the external call in `_send` | HIGH | yes (#1) | **Not exploitable**, as in stage 1: every entry point is `nonReentrant`, state is written before the call, and the payee is fixed at creation. | `test_qcai1_reentrantInstallerCannotReenterAnyEntryPoint`, `test_reentrantRefundDuringPaymentIsRefused` |
+| 2 | Overflow when adding `uint128(amount)` to `job.paid` in `_pay` | MEDIUM | similar (#2) | **False positive.** `amount` is never more than what is left of the job's deposit (a share of it, or `deposit - paid - refunded`), and the deposit is a `uint128` checked in `createJob` (`DepositTooLarge`). So `paid + amount <= deposit` and the cast cannot truncate; Solidity 0.8 checks the addition too. | `testFuzz_qcai2_sharesNeverOverflow` (deposits up to `type(uint128).max`), `invariant_perJob` (paid + refunded never exceeds the deposit) |
+| 3 | No ownership or upgrade mechanism | MEDIUM | no | **Kept on purpose.** An owner or an upgrade path is a key that could move money held for homeowners and installers; without one, nobody can change the rules of a job after the deposit. A defect means a new deployment, and new jobs go to it; open jobs finish on the old one, which can always refund after the deadline. Stated in the contract's NatSpec and the README. | design; `test_refundAfterDeadlineReturnsTheRest` shows the exit that needs no one's permission |
+| 4 | Malformed or long answer from `PQC_KEY_STATUS` could exhaust gas or fail to decode | LOW | no | **Handled.** The address is the chain's precompile, not a user-supplied contract. `_keyStatus` checks the call succeeded, the answer is at least 160 bytes, and the `pubkey` offset is the four-value layout before decoding, and then requires ML-DSA-87 and a 2,592-byte key. An answer that still fails to decode reverts the whole step, so nothing is paid. There is no loop. | `test_createRefusesLegacyAndWrongAlgorithmKeys` (inactive precompile, wrong algorithm, wrong length), `test_precompileFailureIsRefused` |
+| 5 | Timestamp dependency in deadline checks | INFO | yes (#4) | **Accepted**, as in stage 1. | as in stage 1 |
 
 ## Open tools, two rounds (not QCAI)
 

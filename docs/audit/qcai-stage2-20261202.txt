@@ -1,0 +1,41 @@
+QCAI (dashboard.qorechain.io/audit, Testnet, Ethereum EVM/Solidity) — Ikrar stage 2 — 2026-12-02 (UTC)
+Sumber: contracts/src/Ikrar.sol @ 691fd6a (tidak berubah sejak peringkat 1), sha256 b6df07e3619372c3
+
+Security Report
+Export PDF
+78
+SECURITY SCORE
+MEDIUM
+RISK LEVEL
+Not scored
+QUANTUM SAFE
+Executive Summary
+
+This contract implements a quantum-safe escrow system for solar installations using ML-DSA signatures. It includes mechanisms for milestone-based payments and refunds. However, several issues were identified including potential reentrancy risks in external calls, integer safety concerns, lack of access control mechanisms, and gas inefficiencies. These findings suggest a medium overall risk level requiring attention before deployment.
+
+Vulnerabilities Found
+5 Issues
+Potential Reentrancy via External Call in _send Function
+HIGH
+
+The `_send` function performs an external call using `to.call{value: amount}('')`. Although the contract uses a reentrancy guard (`nonReentrant`) on public functions, the external call within `_send` could still allow reentrancy if the recipient is a malicious contract that calls back into the contract before the state update completes.
+
+Potential Overflow in _pay Function
+MEDIUM
+
+In the `_pay` function, there's a potential for overflow when adding `uint128(amount)` to `job.paid`. While the code casts `amount` to `uint128`, it does not ensure that `amount` itself is within bounds of `uint128` before casting, which could lead to unexpected behavior if `amount` exceeds `type(uint128).max`.
+
+No Ownership or Upgradeability Mechanism
+MEDIUM
+
+The contract lacks any ownership or upgradeability mechanism. This means that if vulnerabilities are discovered, they cannot be patched without redeploying the entire contract.
+
+Unbounded Loop Risk in _keyStatus Function
+LOW
+
+The `_keyStatus` function decodes data returned from a staticcall to `PQC_KEY_STATUS`. If the returned data structure is malformed or unexpectedly long, it might cause gas exhaustion or revert due to invalid ABI decoding.
+
+Timestamp Dependency in Deadline Checks
+INFO
+
+The contract relies on `block.timestamp` for checking deadlines. While noted in comments that small variations won't affect logic, this introduces a minor risk of manipulation by miners or validators.
