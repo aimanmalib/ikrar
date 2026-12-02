@@ -132,5 +132,10 @@
   "run.pause.low": "Larian langsung dijeda sementara akaun demo ditambah QOR ujian. Kerja yang direkod di bawah menunjukkan setiap langkah.",
   "run.pause.off": "Larian langsung dimatikan buat masa ini. Kerja yang direkod di bawah menunjukkan setiap langkah.",
   "run.pause.setup": "Larian langsung belum disediakan di pelayan ini. Kerja yang direkod di bawah menunjukkan setiap langkah.",
-  "run.pause.contract": "Kontrak belum dideploy."
+  "run.pause.contract": "Kontrak belum dideploy.",
+  "steal.bank-send.why": "Kenapa: akaun ini sudah mendaftar kunci ML-DSA-87, jadi rantai menuntut tandatangan hibrid pada setiap pindahan.",
+  "steal.window-open.why": "Kenapa: membuka tetingkap EVM ialah transaksi Native, dan transaksi akaun ini memerlukan tandatangan hibrid.",
+  "steal.evm-refund.why": "Kenapa: satu-satunya tetingkap EVM akaun ini (Ikrar sahaja, satu transaksi) sudah dipakai. Membuka yang lain memerlukan tandatangan hibrid (cubaan 2), dan dalam mana-mana tetingkap refund() sebelum tarikh akhir revert NotPastDeadline.",
+  "steal.pq-key-replace.why": "Kenapa: menukar kunci pada akaun yang sudah ada kunci ML-DSA-87 memerlukan tandatangan dari kunci itu.",
+  "steal.native": "Mesej asal rantai (dalam bahasa Inggeris):"
 }

@@ -277,7 +277,8 @@ function renderSteal() {
   $('#steal-attempts').replaceChildren(...STEAL.map((a) => {
     const x = r.attempts.find((y) => y.action === a);
     if (!x) return el('li', {}, el('b', {}, t(`steal.${a}`)));
-    return el('li', {}, el('b', {}, t(`steal.${a}`)), el('span', { class: 'verdict' + (x.accepted ? ' ok' : '') }, x.accepted ? t('steal.accepted') : t('steal.refused')), el('code', {}, x.answer));
+    return el('li', {}, el('b', {}, t(`steal.${a}`)), el('span', { class: 'verdict' + (x.accepted ? ' ok' : '') }, x.accepted ? t('steal.accepted') : t('steal.refused')),
+      x.accepted ? null : el('p', { class: 'why' }, t(`steal.${a}.why`)), el('small', { class: 'native' }, t('steal.native')), el('code', {}, x.answer));
   }));
   const st = $('#steal-status');
   st.className = 'run-status' + (r.unchanged ? ' done' : ' failed');

@@ -483,16 +483,16 @@
         "action": "evm-refund",
         "lane": "evm",
         "accepted": false,
-        "answer": "Details: failed to broadcast transaction: the EVM authorisation window for qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5 does not admit this transaction (remaining: 34 blocks, 0 transactions, 0 uqor; this transaction needs 33750 uqor): EVM authorisation window exhausted: EVM authorisation window exhausted [cosmossdk.io/errors@v1.0.2/errors.go:77]"
+        "answer": "Details: failed to broadcast transaction: the EVM authorisation window for qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5 does not admit this transaction (remaining: 0 blocks, 0 transactions, 0 uqor; this transaction needs 33750 uqor): EVM authorisation window exhausted: EVM authorisation window exhausted [cosmossdk.io/errors@v1.0.2/errors.go:77]"
       },
       {
         "action": "pq-key-replace",
         "lane": "native",
         "accepted": false,
-        "answer": "broadcast refused 2C21016AA02A3F408D66807FCD327136D193A570A6DD0AE15F6EA641AE70D01F: code 234 account qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+        "answer": "broadcast refused D327D79073DA609B3FBBFED0C327218E8D4E5EC0D2DE37DE56FECAB076E9309C: code 234 account qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
       }
     ],
     "unchanged": true,
-    "ranAt": "2026-12-02T15:06:57.753Z"
+    "ranAt": "2026-12-02T17:34:44.446Z"
   }
 }

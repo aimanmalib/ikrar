@@ -82,6 +82,8 @@ test('the classical key alone cannot take the deposit', async ({ page }, info) =
   await expect(page.locator('#steal-attempts .verdict')).toHaveCount(4);
   await expect(page.locator('#steal-attempts .verdict.ok')).toHaveCount(0);
   await expect(page.locator('#steal-attempts')).toContainText('hybrid');
+  await expect(page.locator('#steal-attempts .why')).toHaveCount(4);
+  await expect(page.locator('#steal-attempts')).toContainText('NotPastDeadline');
   await page.locator('#steal').screenshot({ path: `test-results/shots/${info.project.name}-steal.png` });
 });
 

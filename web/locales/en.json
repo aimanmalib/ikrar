@@ -132,5 +132,10 @@
   "run.pause.low": "Live runs are paused while the demo account is topped up with test QOR. The recorded jobs below show every step.",
   "run.pause.off": "Live runs are switched off for now. The recorded jobs below show every step.",
   "run.pause.setup": "Live runs are not set up on this server. The recorded jobs below show every step.",
-  "run.pause.contract": "The contract is not deployed yet."
+  "run.pause.contract": "The contract is not deployed yet.",
+  "steal.bank-send.why": "Why: this account registered an ML-DSA-87 key, so the chain wants the hybrid signature on every send.",
+  "steal.window-open.why": "Why: opening an EVM window is a Native transaction, and this account's transactions need the hybrid signature.",
+  "steal.evm-refund.why": "Why: this account's only EVM window (Ikrar only, one transaction) is used up. Opening another needs the hybrid signature (attempt 2), and inside any window refund() before the deadline reverts NotPastDeadline.",
+  "steal.pq-key-replace.why": "Why: a key change on an account that already has an ML-DSA-87 key needs a signature from that key.",
+  "steal.native": "The chain's own message:"
 }
