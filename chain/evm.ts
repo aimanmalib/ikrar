@@ -28,6 +28,8 @@ export interface EvmLane {
   call(tx: { from: Hex; to: Hex; data: Hex; value?: bigint }): Promise<CallResult>;
   /** Send signed bytes and wait for the receipt. Throws when the node refuses them or no receipt comes in time. */
   sendAndWait(raw: Hex): Promise<EvmReceipt>;
+  /** The calldata of a mined transaction. */
+  txInput(hash: Hex): Promise<Hex>;
 }
 
 /** Revert data from a viem error chain, when the node returned any. */
@@ -65,6 +67,7 @@ export function viemLane(opts: { rpc: string; chainId: number; waitMs: number; p
         return { ok: false, data, message: err instanceof Error ? err.message.split('\n')[0]! : String(err) };
       }
     },
+    txInput: async (hash) => (await client.getTransaction({ hash })).input,
     async sendAndWait(raw) {
       const hash = await client.sendRawTransaction({ serializedTransaction: raw });
       const r = await client.waitForTransactionReceipt({ hash, timeout: opts.waitMs, pollingInterval: opts.pollMs });

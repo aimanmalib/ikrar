@@ -15,6 +15,12 @@ test('the page shows the jobs from the chain and a cheat attempt is refused', as
   const forged = page.locator('.case').first();
   await forged.getByRole('button').click();
   await expect(forged.locator('.result')).toContainText('BadSignature', { timeout: 45_000 });
+  await expect(forged.locator('.why')).toContainText('pqcVerify');
+
+  const m1 = page.locator('.case').nth(3);
+  await m1.getByRole('button').click();
+  await expect(m1.locator('.result')).toContainText('WrongStage', { timeout: 45_000 });
+  await expect(m1.locator('.why a')).toHaveAttribute('href', /0x093e99c4.*\?network=testnet$/);
 
   const noScroll = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(noScroll, 'no horizontal scroll').toBe(true);

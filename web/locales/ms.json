@@ -69,5 +69,16 @@
   "step.returned": "{amount} QOR pulang kepada pemilik rumah",
   "how.window.refused": "Rantai menolak, sebelum mana-mana kontrak berjalan:",
   "how.window.refused.other-target": "pindahan 0.01 QOR ke alamat lain",
-  "how.window.refused.over-value-cap": "deposit 1 QOR, melebihi had nilai"
+  "how.window.refused.over-value-cap": "deposit 1 QOR, melebihi had nilai",
+  "cheat.replay-reading": "Ulang bacaan terakhir meter",
+  "cheat.replay-reading.how": "Bait tepat transaksi bacaan sebenar meter 1,200 Wh, dihantar semula ke kontrak.",
+  "cheat.replay-m1": "Tuntut M1 kali kedua",
+  "cheat.replay-m1.how": "Bait tepat transaksi M1 sebenar pemasang pada kerja yang sudah dibayar, dihantar semula.",
+  "cheat.forged.why": "Kenapa: pqcVerify menyemak tandatangan dengan kunci yang meter daftarkan di rantai. Kunci lain gagal, apa pun yang ditandatangani.",
+  "cheat.replay.why": "Kenapa: mesej yang ditandatangani menamakan kerja, langkah, penandatangan dan nonce kerja. Tandatangan M1 pemasang bukan bacaan meter.",
+  "cheat.replay-reading.why": "Kenapa: satu bacaan dikira sekali. Kontrak menyimpan Wh kumulatif terakhir dan menolak bacaan yang tidak bertambah, sebelum menyemak tandatangan.",
+  "cheat.replay-m1.why": "Kenapa: setiap pencapaian dibayar sekali. Kerja 0 sudah dilepas, jadi M1nya tidak boleh disahkan lagi.",
+  "cheat.keyless-party.why": "Kenapa: kerja hanya bermula bila pemilik rumah, pemasang dan meter masing-masing ada kunci ML-DSA-87 berdaftar dengan bukti pemilikan.",
+  "cheat.early-refund.why": "Kenapa: deposit hanya pulang selepas tarikh akhir, dan tiada siapa boleh mengalihkannya lebih awal.",
+  "cheat.original": "transaksi asal"
 }

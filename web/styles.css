@@ -125,3 +125,5 @@ section { padding-block: 48px; }
 .win-refused ul { margin: 0; padding-left: 0; list-style: none; }
 .win-refused li { color: var(--refuse); padding-left: 18px; position: relative; }
 .win-refused li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 2px; background: var(--refuse); }
+.case .why { margin: 0; font-size: 0.95rem; color: var(--ink); }
+.case .why a { color: var(--panel); }

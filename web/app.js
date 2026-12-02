@@ -101,13 +101,15 @@ function renderJobs() {
 
 function renderCases() {
   const ul = $('#cases');
-  const cases = state?.liveCases ?? ['forged', 'replay', 'keyless-party', 'early-refund'];
+  const cases = state?.liveCases ?? ['forged', 'replay', 'replay-reading', 'replay-m1', 'keyless-party', 'early-refund'];
   const keep = new Map([...ul.querySelectorAll('.result')].map((r) => [r.dataset.case, r]));
   ul.replaceChildren(...cases.map((c) => {
     const result = keep.get(c) ?? el('p', { class: 'result', 'data-case': c, role: 'status' });
+    const why = keep.get(c)?.nextElementSibling ?? el('p', { class: 'why' });
+    if (!keep.has(c)) why.hidden = true;
     const btn = el('button', { type: 'button' }, t('cheat.run'));
     btn.addEventListener('click', () => runCase(c, btn, result));
-    return el('li', { class: 'case' }, el('h3', {}, t(`cheat.${c}`)), el('p', {}, t(`cheat.${c}.how`)), btn, result);
+    return el('li', { class: 'case' }, el('h3', {}, t(`cheat.${c}`)), el('p', {}, t(`cheat.${c}.how`)), btn, result, why);
   }));
   const ws = state?.probes?.find((p) => p.case === 'wrong-signer');
   $('#recorded').textContent = ws ? t('cheat.recorded', { reason: ws.reason, block: ws.block }) : '';
@@ -125,6 +127,9 @@ async function runCase(c, btn, out) {
     else {
       out.className = 'result refused flash';
       out.textContent = t('cheat.refused', { reason: body.reason, block: body.block.toLocaleString() });
+      const why = out.nextElementSibling;
+      why.replaceChildren(t(`cheat.${c}.why`), ...(body.replayOf ? [' ', el('a', { href: txUrl(body.replayOf), rel: 'noopener', target: '_blank' }, t('cheat.original'))] : []));
+      why.hidden = false;
     }
   } catch (e) {
     out.textContent = t('cheat.failed', { error: String(e.message || e) });

@@ -286,7 +286,7 @@
       "function": "reportProduction",
       "jobId": "2",
       "reason": "BadSignature",
-      "block": 11144220
+      "block": 11152067
     },
     {
       "case": "replay",
@@ -296,7 +296,29 @@
       "function": "reportProduction",
       "jobId": "2",
       "reason": "BadSignature",
-      "block": 11144221
+      "block": 11152068
+    },
+    {
+      "case": "replay-reading",
+      "what": "the exact bytes of the meter's real 1,200 Wh reading transaction on job 2, sent again",
+      "method": "eth_call",
+      "from": "0xaE18E024C69C4f00843f390695edE4e5C50a3A86",
+      "function": "reportProduction",
+      "jobId": "2",
+      "reason": "BadReading",
+      "block": 11152069,
+      "replayOf": "0xf7fa3adeef43943bece5e1c841602ac1a92e4acf1b0fbb8750d9866534afadd8"
+    },
+    {
+      "case": "replay-m1",
+      "what": "the exact bytes of the installer's real M1 transaction on job 0, sent again",
+      "method": "eth_call",
+      "from": "0xaE18E024C69C4f00843f390695edE4e5C50a3A86",
+      "function": "confirmInstalled",
+      "jobId": "0",
+      "reason": "WrongStage",
+      "block": 11152070,
+      "replayOf": "0x093e99c480c14ea93e90547b52f73e8ad9b071d9c68718f7ec497453789ad701"
     },
     {
       "case": "wrong-signer",
@@ -306,7 +328,7 @@
       "function": "reportProduction",
       "jobId": "2",
       "reason": "BadSignature",
-      "block": 11144222
+      "block": 11152071
     },
     {
       "case": "keyless-party",
@@ -316,7 +338,7 @@
       "function": "createJob",
       "jobId": "2",
       "reason": "NotQuantumReady",
-      "block": 11144222
+      "block": 11152072
     },
     {
       "case": "early-refund",
@@ -326,7 +348,7 @@
       "function": "refund",
       "jobId": "2",
       "reason": "NotPastDeadline",
-      "block": 11144223
+      "block": 11152072
     }
   ],
   "contract": {

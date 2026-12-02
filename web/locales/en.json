@@ -69,5 +69,16 @@
   "step.returned": "{amount} QOR back to the homeowner",
   "how.window.refused": "The chain refused, before any contract ran:",
   "how.window.refused.other-target": "a 0.01 QOR transfer to another address",
-  "how.window.refused.over-value-cap": "a 1 QOR deposit, above the value cap"
+  "how.window.refused.over-value-cap": "a 1 QOR deposit, above the value cap",
+  "cheat.replay-reading": "Replay the meter's last reading",
+  "cheat.replay-reading.how": "The exact bytes of the meter's real 1,200 Wh reading transaction, sent to the contract again.",
+  "cheat.replay-m1": "Claim M1 a second time",
+  "cheat.replay-m1.how": "The exact bytes of the installer's real M1 transaction on the paid job, sent again.",
+  "cheat.forged.why": "Why: pqcVerify checks the signature against the key the meter registered on chain. A different key fails, whatever it signs.",
+  "cheat.replay.why": "Why: the signed message names the job, the step, the signer and the job's nonce. An M1 signature by the installer is not a reading by the meter.",
+  "cheat.replay-reading.why": "Why: a reading counts once. The contract keeps the last cumulative Wh and refuses one that does not grow, before it even checks the signature.",
+  "cheat.replay-m1.why": "Why: each milestone pays once. Job 0 is already released, so its M1 cannot be confirmed again.",
+  "cheat.keyless-party.why": "Why: a job starts only when the homeowner, the installer and the meter each hold a registered ML-DSA-87 key with proof of possession.",
+  "cheat.early-refund.why": "Why: the deposit goes back only after the deadline, and nobody can move it earlier.",
+  "cheat.original": "original transaction"
 }

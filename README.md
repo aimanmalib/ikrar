@@ -39,8 +39,9 @@ No wallet needed. Open **[ikrar.sasateguh.com](https://ikrar.sasateguh.com)**.
 1. The meter at the top reads job 2 from the chain: 1,200 Wh of a 5,000 Wh target, so its last payment is still held.
 2. Under **Two jobs that ran on the testnet**, every row links to its transaction in the QoreChain explorer: one job
    paid in full after the meter reached 5,040 Wh, one refunded after its deadline passed.
-3. Under **Try to cheat it**, press **Run it** on any of the four cases. The page asks the testnet contract, right then,
-   to accept a forged meter signature, a replayed signature, an installer with no post-quantum key, or an early refund.
+3. Under **Try to cheat it**, press **Run it** on any of the six cases. The page asks the testnet contract, right then,
+   to accept a forged meter signature, a replayed signature (including the exact bytes of two real transactions), an
+   installer with no post-quantum key, or an early refund.
    It sends nothing and spends nothing (it is an `eth_call`), and shows the contract's own error and the block number.
 
 <p align="center"><img src="docs/images/screenshot-cheat.png" width="760" alt="The Try to cheat it section: the forged meter signature case shows Refused by the contract: BadSignature, with a block number."></p>
@@ -116,15 +117,17 @@ The ML-DSA-87 keys were registered with a proof of possession in Native-lane tra
 `286440FD…F4C0` (installer) and `6254FDAF…3ADC` (meter). The keyless account `qor125fp5mew5sg2etaeeaq2xrkzpf42y002684dly`
 never registered one.
 
-Refusals, read with `eth_call` against job 2 (`pnpm chain probes`):
+Refusals, read with `eth_call` (`pnpm chain probes`). The page runs all but "wrong signer" live, and says why each one is refused:
 
 | Case | What was tried | Contract error | Block |
 |---|---|---|---|
-| forged | a reading signed by a fresh ML-DSA-87 key, not the meter's | `BadSignature` | 11,144,220 |
-| replay | the installer's real M1 signature, already used, sent as a reading | `BadSignature` | 11,144,221 |
-| wrong signer | a reading signed by the homeowner's real registered key | `BadSignature` | 11,144,222 |
-| keyless party | a new job naming the keyless account as installer | `NotQuantumReady` | 11,144,222 |
-| early refund | closing job 2 before its deadline | `NotPastDeadline` | 11,144,223 |
+| forged | a reading signed by a fresh ML-DSA-87 key, not the meter's | `BadSignature` | 11,152,067 |
+| replay | the installer's real M1 signature, already used, sent as a reading | `BadSignature` | 11,152,068 |
+| replay reading | the exact bytes of the meter's real 1,200 Wh reading transaction ([0xf7fa3ade…add8](https://explore.qore.network/tx/0xf7fa3adeef43943bece5e1c841602ac1a92e4acf1b0fbb8750d9866534afadd8?network=testnet)), sent again | `BadReading` | 11,152,069 |
+| replay M1 | the exact bytes of job 0's real M1 transaction ([0x093e99c4…d701](https://explore.qore.network/tx/0x093e99c480c14ea93e90547b52f73e8ad9b071d9c68718f7ec497453789ad701?network=testnet)), sent again | `WrongStage` | 11,152,070 |
+| wrong signer | a reading signed by the homeowner's real registered key | `BadSignature` | 11,152,071 |
+| keyless party | a new job naming the keyless account as installer | `NotQuantumReady` | 11,152,072 |
+| early refund | closing job 2 before its deadline | `NotPastDeadline` | 11,152,072 |
 
 And two refusals by the chain itself, before any contract ran: in a window scoped to Ikrar
 (`DA878FC7…6CA3`), a 0.01 QOR transfer to another address was refused ("the window does not list" that address), and

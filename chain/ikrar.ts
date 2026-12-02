@@ -87,6 +87,8 @@ export interface ProbeRecord {
   jobId?: string;
   reason: string;
   block: number;
+  /** For a replay: the recorded transaction whose bytes were sent again. */
+  replayOf?: Hex;
 }
 
 export interface Evidence {
@@ -263,6 +265,16 @@ export async function runJob(ctx: IkrarCtx, ev: Evidence, at: Hex, p: Parties, c
   return rec;
 }
 
+/** One refusal read with eth_call of raw calldata (a recorded transaction's own bytes). */
+export async function probeData(ctx: IkrarCtx, at: Hex, from: Hex, data: Hex, want: string): Promise<{ reason: string; block: number }> {
+  const block = Number(await ctx.evm.blockNumber());
+  const r = await ctx.evm.call({ from, to: at, data });
+  if (r.ok) throw new Error(`Ikrar accepted a replay that should be refused with ${want}`);
+  const reason = errorName(ctx.art.abi, r.data);
+  if (reason !== want) throw new Error(`the replay reverted with ${reason}, not ${want}`);
+  return { reason, block };
+}
+
 /** One refusal read with eth_call. Anything other than the wanted error throws. */
 export async function probe(ctx: IkrarCtx, at: Hex, from: Hex, fn: string, args: unknown[], want: string, value = 0n): Promise<{ reason: string; block: number }> {
   const block = Number(await ctx.evm.blockNumber());
@@ -273,8 +285,8 @@ export async function probe(ctx: IkrarCtx, at: Hex, from: Hex, fn: string, args:
   return { reason, block };
 }
 
-export const LIVE_CASES = ['forged', 'replay', 'keyless-party', 'early-refund'] as const;
-export const ALL_CASES = ['forged', 'replay', 'wrong-signer', 'keyless-party', 'early-refund'] as const;
+export const LIVE_CASES = ['forged', 'replay', 'replay-reading', 'replay-m1', 'keyless-party', 'early-refund'] as const;
+export const ALL_CASES = ['forged', 'replay', 'replay-reading', 'replay-m1', 'wrong-signer', 'keyless-party', 'early-refund'] as const;
 export type CaseName = (typeof ALL_CASES)[number];
 
 const WHAT: Record<CaseName, string> = {
@@ -283,7 +295,26 @@ const WHAT: Record<CaseName, string> = {
   'wrong-signer': "a meter reading signed by the homeowner's registered key instead of the meter's",
   'keyless-party': 'a new job naming an installer account with no registered ML-DSA-87 key',
   'early-refund': 'closing the open job before its deadline',
+  'replay-reading': "the exact bytes of the meter's real 1,200 Wh reading transaction on job 2, sent again",
+  'replay-m1': "the exact bytes of the installer's real M1 transaction on job 0, sent again",
 };
+
+/** The calldata of a recorded transaction, read back from the chain once and kept. */
+const inputs = new Map<string, Hex>();
+async function recordedInput(ctx: IkrarCtx, hash: string): Promise<Hex> {
+  let d = inputs.get(hash);
+  if (!d) {
+    d = await ctx.evm.txInput(hash as Hex);
+    inputs.set(hash, d);
+  }
+  return d;
+}
+
+function recordedStep(ev: Evidence, label: string, step: StepRecord['step']): StepRecord {
+  const s = ev.jobs.find((j) => j.label === label)?.steps.find((x) => x.step === step);
+  if (!s) throw new Error(`no recorded ${step} on the ${label} job`);
+  return s;
+}
 
 /**
  * Run one refusal against the open job with eth_call, from the homeowner's address. Needs no key except for
@@ -320,6 +351,15 @@ export async function checkCase(ctx: IkrarCtx, ev: Evidence, at: Hex, kase: Case
     case 'early-refund':
       [fn, args, want] = ['refund', [id], 'NotPastDeadline'];
       break;
+    case 'replay-reading':
+    case 'replay-m1': {
+      const step = kase === 'replay-m1' ? recordedStep(ev, 'release', 'Install') : recordedStep(ev, 'open', 'Production');
+      const data = await recordedInput(ctx, step.evm_tx);
+      want = kase === 'replay-m1' ? 'WrongStage' : 'BadReading';
+      const r = await probeData(ctx, at, from, data, want);
+      const jobId = kase === 'replay-m1' ? ev.jobs.find((j) => j.label === 'release')!.id : open.id;
+      return { case: kase, what: WHAT[kase], method: 'eth_call', from, function: kase === 'replay-m1' ? 'confirmInstalled' : 'reportProduction', jobId, reason: r.reason, block: r.block, replayOf: step.evm_tx };
+    }
   }
   const r = await probe(ctx, at, from, fn, args, want, value);
   return { case: kase, what: WHAT[kase], method: 'eth_call', from, function: fn, jobId: open.id, reason: r.reason, block: r.block };
