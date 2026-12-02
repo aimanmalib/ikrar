@@ -1,0 +1,22 @@
+{
+ "_nota": "Suara video (vp suara): sari = sari kata di skrin, baca = teks dibaca. Setiap dakwaan dijejak ke evidence/testnet.json, docs/AUDIT.md atau contracts/test/.",
+ "baris": [
+  {"id": "buka", "sari": "A solar installer is paid up front, before anyone knows if the panels produce."},
+  {"id": "apa", "sari": "Ikrar holds the homeowner's deposit in a contract on the QoreChain testnet, and pays it in three steps."},
+  {"id": "langkah", "sari": "The installer signs M1. The homeowner signs M2. The meter signs a reading for M3. Every signature is ML-DSA-87, checked on chain by pqcVerify.",
+   "baca": "The installer signs M1. The homeowner signs M2. The meter signs a reading for M3. Every signature is M L D S A eighty-seven, checked on chain by P Q C verify."},
+  {"id": "jalan", "sari": "This job ran on the testnet. The meter reached 5,040 watt-hours, above the 5,000 target, and the rest was released.",
+   "baca": "This job ran on the testnet. The meter reached five thousand and forty watt-hours, above the five thousand target, and the rest was released."},
+  {"id": "pulang", "sari": "This one missed its deadline. Anyone could close it, and 1.4 QOR went back to the homeowner.",
+   "baca": "This one missed its deadline. Anyone could close it, and one point four core went back to the homeowner."},
+  {"id": "tipu", "sari": "Now try to cheat it. A forged meter signature: BadSignature. A replayed one: BadSignature. An installer with no post-quantum key: NotQuantumReady.",
+   "baca": "Now try to cheat it. A forged meter signature: bad signature. A replayed one: bad signature. An installer with no post-quantum key: not quantum ready."},
+  {"id": "tetingkap", "sari": "Every call goes through a scoped EVM window: one target, a transaction count, a value cap. The chain refused a transfer to any other address.",
+   "baca": "Every call goes through a scoped E V M window: one target, a transaction count, a value cap. The chain refused a transfer to any other address."},
+  {"id": "ujian", "sari": "Foundry unit, fuzz and invariant tests check that nothing pays twice, and payouts never exceed the deposit."},
+  {"id": "had", "sari": "The QCAI audit was not run: it cost 150 test QOR. Forge lint, Slither and Sisir ran instead.",
+   "baca": "The Q C A I audit was not run: it cost a hundred and fifty test core. Forge lint, Slither and Sisir ran instead."},
+  {"id": "tutup", "sari": "Ikrar. Try it without a wallet at ikrar.sasateguh.com.",
+   "baca": "Ikrar. Try it without a wallet, at ikrar dot sasateguh dot com."}
+ ]
+}

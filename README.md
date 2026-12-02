@@ -117,11 +117,11 @@ a 1 QOR deposit to Ikrar was refused because it was above the window's value cap
 
 `bash scripts/gerbang-ujian.sh` runs everything CI runs:
 
-- **Foundry**, 28 tests: 22 unit tests, 3 fuzz tests (512 runs each) and 3 invariants (256 runs × 64 calls) in
+- **Foundry**: 22 unit tests, 3 fuzz tests (512 runs each) and 3 invariants (256 runs × 64 calls) in
   [`contracts/test/`](contracts/test). The invariants check that money in equals money held plus money out, that paid
   plus refunded never exceeds a job's deposit, that a released job paid exactly its deposit, and that a forged
   signature is never accepted. The precompiles are replaced by a stand-in in `MockPqc.sol`; the real ones are shown on
-  the testnet above.
+  the testnet above. Forge prints "26 tests passed": it counts the invariant contract once.
 - **vitest**, 10 tests: message layout, the ABI copy, and the server (path traversal, rate limit, video byte ranges,
   the signature it keeps private, versioned asset URLs).
 - **Playwright**, 2 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from

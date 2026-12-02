@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-02T11:48:14.751Z",
+  "base": "https://ikrar.sasateguh.com",
+  "refusals": [
+    "Refused by the contract: BadSignature, at block 11,144,833",
+    "Refused by the contract: BadSignature, at block 11,144,835",
+    "Refused by the contract: NotQuantumReady, at block 11,144,836"
+  ]
+}

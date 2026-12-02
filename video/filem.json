@@ -1,0 +1,15 @@
+{
+ "_nota": "Nilai filem (kaedah v2) yang boleh diubah tanpa sentuh kod: tempoh, masa mula setiap baris suara (saat), had sari kata, teks {{kunci}} templat. Lepas ubah: python3 -P -E ~/hackathon/pakej video bina <repo>",
+ "tempoh": 8,
+ "sari": {"maks_perkataan": 6, "tanpa": ["tutup"]},
+ "suara": [
+  {"id": "buka", "mula": 0.4},
+  {"id": "tutup", "mula": 4.4}
+ ],
+ "teks": {
+  "tajuk": "Product name",
+  "slogan": "One sentence a judge remembers.",
+  "url": "product.sasateguh.com",
+  "label_ai": "Voice: AI clone of the author's own voice."
+ }
+}
