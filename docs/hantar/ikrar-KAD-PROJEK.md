@@ -18,6 +18,8 @@ Pay the solar installer only when the panels produce: milestone escrow signed wi
 **Description**
 <!-- huraian mula -->
 ```
+Pay for production. The meter is a post-quantum signer: the last and largest share moves only when the meter signs, with its own ML-DSA-87 key, a reading that shows the panels produced the target.
+
 A rooftop solar system is paid up front, and the homeowner only learns months later whether it produces what was promised. Splitting the payment into milestones helps, but someone still has to say when a milestone is reached, and today that is a phone call or a paper form.
 
 Ikrar puts the deposit in a contract on the QoreChain testnet and releases it in three steps. The installer signs M1 (installed, 30%). The homeowner signs M2 (commissioned, 20%). The meter signs readings of cumulative watt-hours, and the reading that reaches the target before the deadline releases the rest. If the deadline passes first, anyone can close the job and the rest goes back to the homeowner. Every signature is ML-DSA-87, and the contract checks it itself with the pqcVerify precompile, against the key the signer registered on chain with a proof of possession.

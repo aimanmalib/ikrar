@@ -10,6 +10,8 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Ikrar page: a meter counter reads 1,200 Wh of a 5,000 Wh target from the chain, and two jobs list their real testnet transactions: one paid in full after the meter reached the target, one refunded after the deadline."></p>
 
+**Pay for production.** The meter is a post-quantum signer: the last and largest share moves only when the meter signs, with its own ML-DSA-87 key, a reading that shows the panels produced the target.
+
 A rooftop solar system is paid up front, and the homeowner only finds out months later whether it produces what was
 promised. Splitting the payment into milestones helps, but someone still has to decide when a milestone is reached,
 and today that is a phone call or a signature on paper.
