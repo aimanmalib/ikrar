@@ -1,0 +1,33 @@
+name: hostile
+# Every hour until the end of judging (16 Dec 2026 23:59 UTC): a small batch of the hostile campaign (chain/campaign.ts)
+# against the LIVE Ikrar contract on the QoreChain testnet, as eth_call simulations. The job fails if one attempt is
+# accepted or refused with an unexpected error.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hostile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Stop after the judging period
+        id: window
+        run: |
+          if [ "$(date -u +%s)" -gt "$(date -u -d '2026-12-16T23:59:59Z' +%s)" ]; then echo "run=no" >> "$GITHUB_OUTPUT"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.window.outputs.run == 'yes'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.window.outputs.run == 'yes'
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - if: steps.window.outputs.run == 'yes'
+        run: corepack enable && pnpm install --frozen-lockfile
+      - name: Hostile batch against the live contract (eth_call)
+        if: steps.window.outputs.run == 'yes'
+        run: pnpm -s hostile --scale 0.05 --no-write --concurrency 2

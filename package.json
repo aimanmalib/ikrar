@@ -14,7 +14,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "e2e": "playwright test",
-    "cbom": "bash scripts/cbom.sh"
+    "cbom": "bash scripts/cbom.sh",
+    "hostile": "tsx chain/hostile.ts"
   },
   "dependencies": {
     "@qorechain/pqc": "0.2.3",

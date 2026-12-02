@@ -30,6 +30,8 @@ Press "Try to steal it" for a Q-Day drill: the server holds only the secp256k1 k
 
 Every call goes through a scoped EVM window: one allowed target (the Ikrar contract), a transaction count and a value cap. In such a window the chain itself refused a transfer to another address and a deposit above the cap.
 
+A hostile campaign sent 575 calls against the live contract, as eth_call simulations: forged and bit-flipped signatures, exact replays of real transactions, parties without a post-quantum key, early refunds, malformed arguments. All 575 were refused with the expected error, and a GitHub Actions job repeats a batch every hour until judging ends.
+
 QCAI stage 1 scored the deployed source 82 and stage 2, on the same source, 78. docs/AUDIT.md answers each of their findings with a named regression test or the reason it does not apply.
 
 Limits: the meter is simulated, and its key lives on my server. Ikrar proves who signed a reading, not that the reading is true. Testnet only.

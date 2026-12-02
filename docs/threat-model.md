@@ -14,6 +14,8 @@ testnet record that shows it.
 Out of scope: whether the meter measures honestly (Ikrar proves who signed a reading, not that the sun shone), the
 solar hardware, and the safety of the QoreChain chain itself.
 
+**Tested live:** `pnpm hostile` sends 575 hostile calls drawn from T1–T9 to the deployed contract as `eth_call` simulations; all 575 were refused with the expected error ([evidence/adversarial-20261202.json](../evidence/adversarial-20261202.json)), and a GitHub Actions job repeats a small batch every hour until 16 December 2026 (UTC).
+
 ## Threats and controls
 
 | # | Threat | Control | Where it is shown |

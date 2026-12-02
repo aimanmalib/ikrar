@@ -128,6 +128,11 @@ async function main(cmd: string | undefined): Promise<void> {
       const t = await send(c, a.homeowner, [msg], 'send', false);
       log(`sent ${amount} QOR to the demo homeowner ${dp.homeowner.cosmos}: ${t.tx}`);
       (ev as unknown as { demoFunding?: unknown[] }).demoFunding = [...((ev as unknown as { demoFunding?: unknown[] }).demoFunding ?? []), { to: 'demo-homeowner', address: dp.homeowner.cosmos, amountQor: amount, tx: t.tx, height: t.height }];
+    } else if (cmd === 'fund-keyless') {
+      // A little test QOR for the keyless account, so the hostile campaign can call createJob from it with value.
+      // It never registers a post-quantum key: that is the case it stands for.
+      const t = await topUp(c, a.homeowner, a.keyless, process.argv[3] ?? '1');
+      if (t) ev.transfers.push({ to: 'keyless', amountQor: process.argv[3] ?? '1', tx: t.tx, height: t.height });
     } else if (cmd === 'demo-run') {
       const at = ev.contract?.address;
       if (!at) throw new Error('deploy first');

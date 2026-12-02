@@ -2,7 +2,7 @@
 
 <h1 align="center">Ikrar</h1>
 
-<p align="center"><a href="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-24456b" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-1c2733" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Post--Quantum%20dApp-e8b931" alt="Category: Post-Quantum dApp"></p>
+<p align="center"><a href="https://github.com/aimanmalib/ikrar/actions/workflows/hostile.yml"><img src="https://github.com/aimanmalib/ikrar/actions/workflows/hostile.yml/badge.svg" alt="Hostile calls, hourly"></a> <a href="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-24456b" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-1c2733" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Post--Quantum%20dApp-e8b931" alt="Category: Post-Quantum dApp"></p>
 
 <p align="center"><b>Pay the solar installer only when the panels produce.</b> · <i>Bayar pemasang solar hanya bila panel menjana.</i><br>
 <a href="https://ikrar.sasateguh.com/video/ikrar.mp4"><b>▶︎ demo video, 97 s</b></a> · <a href="https://ikrar.sasateguh.com"><b>live demo, no wallet</b></a> · <a href="#judges-in-2-minutes-try-it">judges in 2 minutes</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
@@ -11,6 +11,8 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Ikrar page: a meter counter reads 1,200 Wh of a 5,000 Wh target from the chain, beside the headline and the buttons Run a job now, Try to cheat it and Read the code."></p>
 
 **Pay for production.** The meter is a post-quantum signer: the last and largest share moves only when the meter signs, with its own ML-DSA-87 key, a reading that shows the panels produced the target.
+
+**575 hostile calls against the live contract, 0 accepted (CI hourly).** Forged and bit-flipped ML-DSA-87 signatures, exact replays of real transactions, signatures moved to another job or step, parties and callers without a post-quantum key, early refunds and malformed arguments, each refused with the error the threat model expects ([evidence](evidence/adversarial-20261202.json), [code](chain/campaign.ts), [hourly run](.github/workflows/hostile.yml)). These are `eth_call` simulations of the real contract and precompiles at the latest block: nothing is sent, and no key is needed.
 
 A rooftop solar system is paid up front, and the homeowner only finds out months later whether it produces what was
 promised. Splitting the payment into milestones helps, but someone still has to decide when a milestone is reached,
@@ -242,6 +244,8 @@ I built this project. I run [Sasa Teguh](https://sasateguh.com), a studio in Mal
 [Book a call](https://sasateguh.com/book) · hello@sasateguh.com · [More from Sasa Teguh](https://github.com/sasateguh)
 
 ## Bahasa Melayu
+
+**575 panggilan bermusuh terhadap kontrak hidup, 0 diterima (CI setiap jam):** tandatangan palsu dan diubah, main semula transaksi sebenar, pihak tanpa kunci pasca-kuantum dan hujah salah, semuanya ditolak dengan ralat yang dijangka ([bukti](evidence/adversarial-20261202.json)). Ini simulasi `eth_call` atas kontrak dan prakompil sebenar: tiada apa dihantar.
 
 **Juri dalam 2 minit:** buka [ikrar.sasateguh.com/?lang=ms](https://ikrar.sasateguh.com/?lang=ms) tanpa dompet, tekan "Jalankan kerja sekarang", kemudian "Cuba curi" dan "Semak tandatangan"; video 97 saat di [ikrar.sasateguh.com/video/ikrar.mp4](https://ikrar.sasateguh.com/video/ikrar.mp4).
 

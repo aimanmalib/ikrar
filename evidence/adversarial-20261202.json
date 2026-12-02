@@ -1,0 +1,117 @@
+{
+  "contract": "0x333d6dd1d4df71977235e646d073993f37e6a607",
+  "chainId": 9800,
+  "method": "eth_call",
+  "startBlock": "11162271",
+  "endBlock": "11162329",
+  "startedAt": "2026-12-02T18:53:41.466Z",
+  "finishedAt": "2026-12-02T18:55:10.875Z",
+  "commit": "5b424cc",
+  "total": 575,
+  "accepted": 0,
+  "unexpected": 0,
+  "classes": {
+    "forged-key": {
+      "attempts": 80,
+      "refused": 80,
+      "reasons": {
+        "BadSignature": 80
+      },
+      "expected": "BadSignature"
+    },
+    "bit-flipped": {
+      "attempts": 80,
+      "refused": 80,
+      "reasons": {
+        "BadSignature": 80
+      },
+      "expected": "BadSignature"
+    },
+    "wrong-step": {
+      "attempts": 40,
+      "refused": 40,
+      "reasons": {
+        "BadSignature": 40
+      },
+      "expected": "BadSignature"
+    },
+    "wrong-job": {
+      "attempts": 40,
+      "refused": 40,
+      "reasons": {
+        "BadSignature": 40
+      },
+      "expected": "BadSignature"
+    },
+    "replay-exact": {
+      "attempts": 45,
+      "refused": 45,
+      "reasons": {
+        "WrongStage": 40,
+        "BadReading": 5
+      },
+      "expected": "WrongStage|BadReading"
+    },
+    "keyless-party": {
+      "attempts": 60,
+      "refused": 60,
+      "reasons": {
+        "NotQuantumReady": 60
+      },
+      "expected": "NotQuantumReady"
+    },
+    "keyless-caller": {
+      "attempts": 50,
+      "refused": 50,
+      "reasons": {
+        "NotQuantumReady": 50
+      },
+      "expected": "NotQuantumReady"
+    },
+    "early-refund": {
+      "attempts": 40,
+      "refused": 40,
+      "reasons": {
+        "NotPastDeadline": 40
+      },
+      "expected": "NotPastDeadline"
+    },
+    "bad-length": {
+      "attempts": 40,
+      "refused": 40,
+      "reasons": {
+        "BadSignatureLength": 40
+      },
+      "expected": "BadSignatureLength"
+    },
+    "future-reading": {
+      "attempts": 30,
+      "refused": 30,
+      "reasons": {
+        "BadReading": 30
+      },
+      "expected": "BadReading"
+    },
+    "bad-arguments": {
+      "attempts": 50,
+      "refused": 50,
+      "reasons": {
+        "ZeroDeposit": 13,
+        "BadParty": 11,
+        "BadDeadline": 9,
+        "BadShares": 9,
+        "BadTarget": 8
+      },
+      "expected": "ZeroDeposit"
+    },
+    "unknown-job": {
+      "attempts": 20,
+      "refused": 20,
+      "reasons": {
+        "UnknownJob": 20
+      },
+      "expected": "UnknownJob"
+    }
+  },
+  "samplesOfUnexpected": []
+}
