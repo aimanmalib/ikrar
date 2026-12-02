@@ -47,6 +47,9 @@ No wallet needed. Open **[ikrar.sasateguh.com](https://ikrar.sasateguh.com)**.
    the secp256k1 key of a practice homeowner (job #6, 0.1 QOR locked), the key a quantum attacker could recover. It
    tries to send the account's QOR, open an unlimited EVM window, close the job early through the EVM lane, and replace
    the post-quantum key. The chain refuses all four, in its own words, and the balance and the job do not change.
+1. Under **Check every signature again, in your browser**, press the button: your browser takes each recorded
+   milestone signature from its transaction's own calldata, rebuilds the message, fetches the signer's key from the
+   chain, and verifies it with QoreChain's `@qorechain/pqc`, then shows that a copy with one byte changed fails.
 1. Under **Try to cheat it**, press **Run it** on any of the six cases. The page asks the testnet contract, right then,
    to accept a forged meter signature, a replayed signature (including the exact bytes of two real transactions), an
    installer with no post-quantum key, or an early refund.
@@ -164,12 +167,14 @@ a 1 QOR deposit to Ikrar was refused because it was above the window's value cap
   plus refunded never exceeds a job's deposit, that a released job paid exactly its deposit, and that a forged
   signature is never accepted. The precompiles are replaced by a stand-in in `MockPqc.sol`; the real ones are shown on
   the testnet above. Forge prints "29 tests passed": it counts the invariant contract once.
-- **vitest**, 14 tests: message layout, the ABI copy, the server (path traversal, rate limit, video byte ranges,
+- **vitest**, 15 tests: message layout, the ABI copy, the server (path traversal, rate limit, video byte ranges,
   the signature it keeps private, versioned asset URLs) and the run button (one run at a time, limits, balance floor,
-  off switch, failure).
-- **Playwright**, 3 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from
+  off switch, failure) and the classical-key drill endpoint.
+- **Playwright**, 5 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from
   the chain, cheat buttons get `BadSignature` and `WrongStage` with their reasons, no horizontal scroll, the Bahasa
-  Melayu switch, and (WebKit only, one real run per pass) a job run from the page to `Released`.
+  Melayu switch, the classical-key drill refused four times, every signature valid in the browser and every altered
+  copy rejected, and (WebKit only, one real run per pass) a job run from the page to `Released`.
+- **QoreScan** writes the cryptographic inventory in [`docs/cbom/`](docs/cbom/README.md); CI runs it again on every push.
 - `forge build --deny-warnings` (Foundry's lints), `forge fmt --check`, `tsc`, and `gitleaks` over the history and the
   working tree.
 
@@ -213,7 +218,9 @@ fest entry, Sisir, and is credited below.
 - [`aimanmalib/sisir`](https://github.com/aimanmalib/sisir) (Apache-2.0, my own entry, built during the fest):
   `pqcKeyStatus` decoding, the REST and EVM lanes, the actor, window and account-file helpers, the test gate and the
   deploy script. Each reused file says so at the top.
-- Packages: `@qorechain/sdk` 0.14.0 (key registration, proof of possession, ML-DSA-87 signing, windows), `viem`,
+- Packages: `@qorechain/sdk` 0.14.0 (key registration, proof of possession, ML-DSA-87 signing, windows, the
+  classical-only signer of the drill), `@qorechain/pqc` 0.2.3 (ML-DSA-87 verification in the browser, bundled into
+  `web/vendor/pqc.js` by `scripts/build-pqc.mjs`), `@qorechain/qorescan` 0.1.0 (the CBOM), `viem`, `esbuild`,
   `forge-std`, `tsx`, `vitest`, `@playwright/test`. Font: Archivo (SIL Open Font License), from Google Fonts.
 
 ## Licence

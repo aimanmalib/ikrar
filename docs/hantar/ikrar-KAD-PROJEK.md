@@ -51,7 +51,7 @@ The "Run a job now" button runs the same flow from the server with three demo ac
 
 The classical-key drill signs Native messages with signClassicalEth and an EVM transaction with the same secp256k1 key; the chain answers code 20 (hybrid signature required), "window does not admit this transaction" and code 234 (key maintenance needs the hybrid signature).
 
-Kit: @qorechain/sdk 0.14.0 for key registration, proof of possession, ML-DSA-87 signing, hybrid-signed Native transactions and the window messages; viem for the EVM side.
+Kits: @qorechain/sdk 0.14.0 for key registration, proof of possession, ML-DSA-87 signing, hybrid-signed Native transactions, the window messages and the classical-only signer of the drill; @qorechain/pqc 0.2.3 in the browser, where "Check every signature again" verifies every recorded milestone signature (taken from its transaction's calldata) against the key on chain, and shows an altered copy fail; @qorechain/qorescan 0.1.0 for the CBOM in docs/cbom, scanned again in CI; viem for the EVM side.
 
 Tests: 24 unit tests, 4 fuzz tests and 3 invariants in Foundry (money in equals money held plus money out; paid plus refunded never exceeds a deposit; a forged signature is never accepted), 14 vitest tests for the server and the run button, and Playwright on Chromium and WebKit (iPhone 13) against the live site, including a real run to Released. CI runs Foundry's lints with warnings as errors, and gitleaks.
 
@@ -97,7 +97,7 @@ qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5
 | 6 | `qor1c9j2…0u5` | homeowner LATIHAN (latihan kunci klasik): kerja #6, deposit 0.1 QOR | kunci ML-DSA-87 tx 807BFC1D…4D7A; createJob 0xdb650076… |
 | 5 | `qor1hgze…x22` | homeowner DEMO (butang Run a job now): tetingkap berskop + setiap tx larian | kunci ML-DSA-87 tx 7206A205…0331; larian kerja 3–5 |
 
-**SDKs untuk ditanda** (dalam `package.json`): `QoreChain SDK` — `@qorechain/sdk` 0.14.0 sahaja.
+**SDKs untuk ditanda** (dalam `package.json`): `QoreChain SDK` (`@qorechain/sdk` 0.14.0) · `qorechain-pqc` (`@qorechain/pqc` 0.2.3, `web/vendor/pqc.js` + `web/app.js` runVerify) · `QoreScan` (`@qorechain/qorescan` 0.1.0, devDependency, `scripts/cbom.sh`, `docs/cbom/cbom.json`, langkah CI).
 
 **Network features untuk ditanda**
 
