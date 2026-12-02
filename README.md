@@ -43,6 +43,10 @@ No wallet needed. Open **[ikrar.sasateguh.com](https://ikrar.sasateguh.com)**.
 1. The meter at the top reads job 2 from the chain: 1,200 Wh of a 5,000 Wh target, so its last payment is still held.
 1. Under **Two jobs that ran on the testnet**, every row links to its transaction in the QoreChain explorer: one job
    paid in full after the meter reached 5,040 Wh, one refunded after its deadline passed.
+1. Under **Steal the deposit with the homeowner's classical key**, press **Try to steal it**. The server holds only
+   the secp256k1 key of a practice homeowner (job #6, 0.1 QOR locked), the key a quantum attacker could recover. It
+   tries to send the account's QOR, open an unlimited EVM window, close the job early through the EVM lane, and replace
+   the post-quantum key. The chain refuses all four, in its own words, and the balance and the job do not change.
 1. Under **Try to cheat it**, press **Run it** on any of the six cases. The page asks the testnet contract, right then,
    to accept a forged meter signature, a replayed signature (including the exact bytes of two real transactions), an
    installer with no post-quantum key, or an early refund.
@@ -72,7 +76,7 @@ bash scripts/gerbang-ujian.sh    # forge build + lint, unit/fuzz/invariant tests
 The signer never has to send a transaction. On the testnet the homeowner's account carried all the signatures; the
 installer and the meter only signed. A signature works once, on one job, one step, one contract and one chain.
 
-**What is signed, and where.** The full threat model, with fourteen threats and the test or testnet record for each,
+**What is signed, and where.** The full threat model, with fifteen threats and the test or testnet record for each,
 is in [`docs/threat-model.md`](docs/threat-model.md).
 
 | Action | Signed by | Key | Checked by |
@@ -132,6 +136,20 @@ Refusals, read with `eth_call` (`pnpm chain probes`). The page runs all but "wro
 | wrong signer | a reading signed by the homeowner's real registered key | `BadSignature` | 11,152,071 |
 | keyless party | a new job naming the keyless account as installer | `NotQuantumReady` | 11,152,072 |
 | early refund | closing job 2 before its deadline | `NotPastDeadline` | 11,152,072 |
+
+**Q-Day drill, classical key only** (`pnpm chain steal-run`, the same code the page runs). The practice homeowner
+`qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5` holds a registered ML-DSA-87 key and is the homeowner of job #6
+([0xdb650076…](https://explore.qore.network/tx/0xdb650076f313d5fa157386abea7acd446f4952b07ab9959ab55b799e75cc023b?network=testnet)). Signed with its
+secp256k1 key alone:
+
+| Attempt | The chain's answer |
+|---|---|
+| send the account's QOR to the thief | code 20: "has a registered PQC key and must include the hybrid signature extension" |
+| open an EVM window with no limits | code 20, the same |
+| call `refund` on the job through the EVM lane | "the EVM authorisation window … does not admit this transaction" |
+| register the thief's own ML-DSA-87 key | code 234: "PQC key maintenance from a keyed account needs the hybrid signature" |
+
+Balance, sequence, EVM nonce, window, key and job state were the same before and after (`stealDrill` in the evidence file).
 
 And two refusals by the chain itself, before any contract ran: in a window scoped to Ikrar
 (`DA878FC7…6CA3`), a 0.01 QOR transfer to another address was refused ("the window does not list" that address), and

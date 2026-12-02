@@ -26,6 +26,8 @@ Ikrar puts the deposit in a contract on the QoreChain testnet and releases it in
 
 Try it without a wallet at ikrar.sasateguh.com. Press "Run a job now": in about 40 seconds the page opens a scoped window, locks a 0.05 QOR deposit, and M1, M2 and a meter reading at the target land one by one, each signed with ML-DSA-87 and linked to the explorer, until the job is released. It runs from separate demo accounts. The meter at the top reads an open job from the chain. Two finished jobs list their real transactions: one paid in full after the meter reached 5,040 Wh of a 5,000 Wh target, one refunded after its deadline. Under "Try to cheat it", each of six buttons asks the testnet contract, right then, to accept a forged meter signature, a replayed signature (two of them resend the exact bytes of real transactions), an installer with no post-quantum key, or an early refund. Nothing is sent; the page shows the contract's own error, the block number and why it was refused.
 
+Press "Try to steal it" for a Q-Day drill: the server holds only the secp256k1 key of a practice homeowner with a deposit locked in Ikrar, the key a quantum attacker could recover. It tries to send the account's QOR, open an unlimited EVM window, close the job early through the EVM lane and replace the post-quantum key. The chain refuses all four in its own words, and nothing moves.
+
 Every call goes through a scoped EVM window: one allowed target (the Ikrar contract), a transaction count and a value cap. In such a window the chain itself refused a transfer to another address and a deposit above the cap.
 
 QCAI stage 1 scored the deployed source 82 and stage 2, on the same source, 78. docs/AUDIT.md answers each of their findings with a named regression test or the reason it does not apply.
@@ -46,6 +48,8 @@ Each signed step reads the signer's key from the pqcKeyStatus precompile (0x…0
 On the testnet (contract 0x333d6dd1d4df71977235e646d073993f37e6a607): the homeowner, installer and meter registered ML-DSA-87 keys with proof of possession; job 0 ran deposit, M1, M2 and two meter readings to release (final reading 0x72fdad8ae9be9c888a21b18c5f8e0c4da41c90cc84f559ba2fea850b86b84681); job 1 was refunded after a 150-second deadline (0x276723a80bea9dbd9f012ab1103024b95f736984bc90d661aee3c4a1d27b64c0); job 2 stays open for the live checks. Every window was scoped to the contract with a transaction count and a value cap; the deployment used an unscoped one-transaction window because the chain refuses a creation in a scoped one. All hashes are in evidence/testnet.json.
 
 The "Run a job now" button runs the same flow from the server with three demo accounts (their own phrase, never the project's), one run at a time, limited per visitor and per day, each run capped by its own scoped window.
+
+The classical-key drill signs Native messages with signClassicalEth and an EVM transaction with the same secp256k1 key; the chain answers code 20 (hybrid signature required), "window does not admit this transaction" and code 234 (key maintenance needs the hybrid signature).
 
 Kit: @qorechain/sdk 0.14.0 for key registration, proof of possession, ML-DSA-87 signing, hybrid-signed Native transactions and the window messages; viem for the EVM side.
 
@@ -81,6 +85,7 @@ qor14cvwqfxxn38spppl8yrftm0yuhzs5w5xkygug6
 qor16d2tu39gvlsur30tjceyynuzmrl6c00acz34yx
 qor1aycxuwp6zszxsd2xm2ymgm3ctsfdsa99w5r26u
 qor1hgzewqz52le0nr3fr2ynpewpdwhmexkdnwdx22
+qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5
 ```
 
 | # | Alamat | Peranan | Bukti |
@@ -89,6 +94,7 @@ qor1hgzewqz52le0nr3fr2ynpewpdwhmexkdnwdx22
 | 2 | `qor14cvw…ug6` | homeowner, penghantar SETIAP transaksi EVM + tetingkap | akaun 25819, urutan 22 |
 | 3 | `qor16d2t…4yx` | installer (daftar kunci; menandatangani M1) | akaun 25821 |
 | 4 | `qor1aycx…26u` | meter (daftar kunci; menandatangani bacaan) | akaun 25822 |
+| 6 | `qor1c9j2…0u5` | homeowner LATIHAN (latihan kunci klasik): kerja #6, deposit 0.1 QOR | kunci ML-DSA-87 tx 807BFC1D…4D7A; createJob 0xdb650076… |
 | 5 | `qor1hgze…x22` | homeowner DEMO (butang Run a job now): tetingkap berskop + setiap tx larian | kunci ML-DSA-87 tx 7206A205…0331; larian kerja 3–5 |
 
 **SDKs untuk ditanda** (dalam `package.json`): `QoreChain SDK` — `@qorechain/sdk` 0.14.0 sahaja.
