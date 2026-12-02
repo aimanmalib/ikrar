@@ -3,24 +3,18 @@
 [ 11.2- 17.4] The installer signs M1, the homeowner signs M2, the meter signs a reading for M3.
 [ 17.4- 21.6] Every signature is MLDSA87.
 [ 21.6- 24.4] Checked on-chain by PQC Verify.
-[ 24.4- 25.6] Try it yourself.
-[ 25.6- 27.2] Press Run a job now.
-[ 27.2- 33.4] The page opens a scope window, locks a deposit, and M1, M2, and the meter reading land one by one,
-[ 33.4- 35.4] until the job is released.
-[ 35.4- 37.0] This one missed its deadline.
-[ 37.0- 41.2] Anyone could close it, and 1.4 core went back to the homeowner.
-[ 41.2- 42.4] Now, try to cheat it.
-[ 42.4- 47.2] A forged meter signature, bad signature, a real reading sent again, bad reading.
+[ 24.4- 27.2] Try it yourself. Press Run a Job Now.
+[ 27.2- 35.4] The page opens a scope window, locks a deposit, and M1, M2 and the meter reading land one by one, until the job is released.
+[ 35.4- 41.2] This one missed its deadline. Anyone could close it, and 1.4 core went back to the homeowner.
+[ 41.2- 47.2] Now try to cheat it. A forged meter signature, bad signature, a real reading sent again, bad reading.
 [ 47.2- 51.2] An installer with no post-quantum key, not quantum ready.
-[ 51.2- 55.6] Now, steal it with the homeowner's classical key, the one a quantum computer could recover.
-[ 55.6- 56.6] Four tries.
-[ 56.6- 59.6] The chain diffuses everyone and nothing moves.
-[ 59.6- 64.4] Your browser can check every signature again with Corechain's PQC package.
-[ 64.4- 67.0] Change one byte and it fails.
-[ 67.0- 70.0] Every call goes through a scoped EVM window.
-[ 70.0- 72.8] One target, a transaction count, a value cap.
-[ 72.8- 76.2] The chain refuses to transfer to any other address.
-[ 76.2- 82.6] Foundry unit, fast and invariant test, check that nothing pays twice and payouts never exceed the deposit.
-[ 82.6- 87.6] The Corechain AI audit ran twice, 82, then 78 on the same code.
-[ 87.6- 91.2] Every finding is answered with a test or a reason.
-[ 91.2- 95.6] Ikrar, try it without a wallet at ikrar.sasatagoe.com
+[ 51.2- 55.6] Now steal it with the homeowner's classical key, the one a quantum computer could recover.
+[ 55.6- 59.6] 4 tries. The chain diffuses everyone, and nothing moves.
+[ 59.6- 64.4] Your browser can check every signature again, with Corechain's PQC package.
+[ 64.4- 67.0] Change 1 byte, and it fails.
+[ 67.0- 72.6] Every call goes through a scoped EVM window. One target, a transaction count, a value cap.
+[ 72.6- 75.6] The chain refuses to transfer to another address.
+[ 75.6- 82.1] Foundry unit, fast and invariant test, check that nothing pays twice, and payouts never exceed the deposit.
+[ 82.1- 87.1] The Corechain AI audit ran twice, 82, then 78, on the same code.
+[ 87.1- 90.6] Every finding is answered with a test, or a reason.
+[ 90.6- 95.1] Ikrar, try it without a wallet, at ikrar.sasatago.com

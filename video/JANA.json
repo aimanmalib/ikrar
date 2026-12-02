@@ -1,14 +1,14 @@
 {
  "enjin": "pakej-juri",
  "versi": "e30d642d4b43",
- "masa": "2026-12-02T15:32:56Z",
+ "masa": "2026-12-02T16:28:36Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "a0d20f838c9bb7f46b765219e717b21c321038ac583be286c9b33586d729df8a",
- "bait_mp4": 12242331,
+ "sha256_mp4": "01fdd1e2e771d813b81f15f61b0d6606da06164db978aed6cd058c8993f72a85",
+ "bait_mp4": 12225358,
  "ukur": {
   "fail": "video/demo.mp4",
-  "tempoh_video": 97.3,
-  "tempoh_audio": 97.28,
+  "tempoh_video": 96.8,
+  "tempoh_audio": 96.8,
   "lufs": -16.7,
   "puncak_dbtp": -1.8,
   "lebar": 1920,
@@ -64,7 +64,7 @@
    },
    {
     "id": "tetingkap",
-    "sha256": "f574e9f86d86eace0cad3a45b4bf13c01bb71551e612ae80310776212eb067ea"
+    "sha256": "3ee263fcddffaf56e86415e027d33060e5bf43e0b85ca9140fbee3835c5f86cc"
    },
    {
     "id": "ujian",
@@ -83,7 +83,7 @@
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",
-  "sha256": "660fa7cb1230373874a0b0194f84dadde5a816192904596a290419d7591cd51a"
+  "sha256": "c1b3493137525fe53da86a36731d56650dc08a8881e9db948e47f2adb8ed098e"
  },
  "tema": {
   "fail": [],

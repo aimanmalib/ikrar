@@ -9,6 +9,6 @@ at [ikrar.sasateguh.com/video/ikrar.mp4](https://ikrar.sasateguh.com/video/ikrar
 - [`index.tmpl`](index.tmpl) + [`filem.json`](filem.json): the film, one page where every frame is a function of time.
 - [`masa.py`](masa.py): times every scene from the length of its narration line.
 - [`rakam.mjs`](rakam.mjs): renders that page frame by frame in Chromium (15 fps) and mixes the narration; the
-  host's engine then normalises loudness and measures the file (`JANA.json`: 97.3 s, −16.7 LUFS, −1.8 dBTP); the encode runs under the host's memory-capped `berat`.
+  host's engine then normalises loudness and measures the file (`JANA.json`: 96.8 s, −16.7 LUFS, −1.8 dBTP); the encode runs under the host's memory-capped `berat`.
 - [`transkrip.txt`](transkrip.txt): a speech-to-text pass over the final file (faster-whisper small), to check the
   narration says what the script says.
