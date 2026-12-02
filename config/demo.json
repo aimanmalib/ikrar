@@ -25,5 +25,13 @@
     "installerQor": "0.3",
     "meterQor": "0.3"
   },
-  "windowBlocks": 60
+  "windowBlocks": 60,
+  "practice": {
+    "_comment": "Steal the deposit drill (chain/steal.ts): the practice account is the homeowner of one open job; the server holds only its secp256k1 key.",
+    "index": 3,
+    "fundQor": "0.4",
+    "depositQor": "0.1",
+    "deadlineSeconds": 2592000,
+    "perIpPerMinute": 2
+  }
 }

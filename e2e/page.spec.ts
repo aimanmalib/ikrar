@@ -54,3 +54,17 @@ test('a visitor runs a job end to end on the testnet and sees every transaction'
   await expect(steps.nth(4).locator('a')).toHaveAttribute('href', /\/tx\/0x[0-9a-f]{64}\?network=testnet$/);
   await page.locator('#run').screenshot({ path: `test-results/shots/${info.project.name}-run.png` });
 });
+
+test('the classical key alone cannot take the deposit', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.goto('/?lang=en#steal');
+  const btn = page.locator('#steal-btn');
+  await expect(btn).toBeEnabled({ timeout: 30_000 });
+  await btn.click();
+  await expect(page.locator('#steal-status')).toContainText(/Nothing moved|too many drills|a drill is running/, { timeout: 90_000 });
+  if (!/Nothing moved/.test(await page.locator('#steal-status').innerText())) test.skip(true, 'rate limit for this address; covered by the server');
+  await expect(page.locator('#steal-attempts .verdict')).toHaveCount(4);
+  await expect(page.locator('#steal-attempts .verdict.ok')).toHaveCount(0);
+  await expect(page.locator('#steal-attempts')).toContainText('hybrid');
+  await page.locator('#steal').screenshot({ path: `test-results/shots/${info.project.name}-steal.png` });
+});

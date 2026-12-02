@@ -6,6 +6,7 @@ import type { Hex } from 'viem';
 import { checkCase, jobOf, LIVE_CASES, type CaseName, type Evidence, type IkrarCtx } from '../chain/ikrar.js';
 import { STAGES } from '../chain/message.js';
 import type { Runner } from './run.js';
+import type { StealResult } from '../chain/steal.js';
 
 /**
  * The demo server: the static page, the recorded evidence with the live state of each job, and the live refusal
@@ -22,6 +23,8 @@ export interface AppOptions {
   /** Live checks per client per minute. */
   checksPerMinute: number;
   runner?: Runner;
+  /** The classical-key drill; absent = the button is off. */
+  steal?: { run: () => Promise<StealResult>; perIpPerMinute: number };
   now?: () => number;
 }
 
@@ -130,6 +133,8 @@ export function createApp(o: AppOptions) {
   const now = o.now ?? Date.now;
   const hits = new Map<string, number[]>();
   let stateCache: { at: number; body: unknown } | undefined;
+  const stealHits = new Map<string, number[]>();
+  let stealing = false;
 
   function allow(key: string): boolean {
     const t = now();
@@ -187,6 +192,23 @@ export function createApp(o: AppOptions) {
       if (url.pathname.startsWith('/api/run/') && req.method === 'GET') {
         const run = o.runner?.get(url.pathname.slice('/api/run/'.length));
         return run ? json(res, 200, run) : json(res, 404, { error: 'unknown run' });
+      }
+      if (url.pathname === '/api/steal' && req.method === 'POST') {
+        if (!o.steal) return json(res, 503, { error: 'the drill is not available on this server' });
+        if (stealing) return json(res, 429, { error: 'a drill is running; try again in a few seconds' });
+        const k = 'steal:' + clientKey(req);
+        const tt = now();
+        const list = (stealHits.get(k) ?? []).filter((x) => tt - x < 60_000);
+        if (list.length >= o.steal.perIpPerMinute) return json(res, 429, { error: 'too many drills from here; wait a minute' });
+        list.push(tt);
+        stealHits.set(k, list);
+        if (stealHits.size > 5000) stealHits.clear();
+        stealing = true;
+        try {
+          return json(res, 200, await o.steal.run());
+        } finally {
+          stealing = false;
+        }
       }
       if (url.pathname.startsWith('/api/check/') && req.method === 'POST') {
         const kase = url.pathname.slice('/api/check/'.length) as CaseName;

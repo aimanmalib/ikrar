@@ -8,6 +8,9 @@ import { restLane } from '../chain/lane.js';
 import { createApp, readJson } from './app.js';
 import { demoParties, runDemo, type DemoConfig } from '../chain/demo.js';
 import { createRunner } from './run.js';
+import { existsSync } from 'node:fs';
+import type { Hex } from 'viem';
+import { readClassicalKey, stealDrill } from '../chain/steal.js';
 
 const root = resolve(import.meta.dirname, '..');
 const cfg = loadTestnet(root);
@@ -33,8 +36,23 @@ const runner = createRunner({
   balance: (cosmos) => ctx.lane.balance(cosmos),
 });
 
+const classicalFile = process.env.IKRAR_PRACTICE_KEY;
+const demo = readJson<DemoConfig & { practice?: { perIpPerMinute: number } }>(resolve(root, 'config/demo.json'));
+const steal =
+  classicalFile && existsSync(classicalFile)
+    ? {
+        perIpPerMinute: demo.practice?.perIpPerMinute ?? 2,
+        run: () => {
+          const ev = loadEvidence(evidencePath, cfg);
+          const thief = ev.accounts.keyless!;
+          return stealDrill(ctx, app.contract as Hex, readClassicalKey(classicalFile), { cosmos: thief.cosmos, evm: thief.evm as Hex });
+        },
+      }
+    : undefined;
+
 const handler = createApp({
   runner,
+  steal,
   webDir: resolve(root, 'web'),
   videoDir: process.env.IKRAR_VIDEO_DIR,
   evidence: () => loadEvidence(evidencePath, cfg),

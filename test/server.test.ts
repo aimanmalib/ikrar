@@ -104,3 +104,24 @@ describe('versioned assets', () => {
     expect(a).not.toBe(b);
   });
 });
+
+describe('steal drill endpoint', () => {
+  it('is off without a key file, and limits drills per client per minute', async () => {
+    expect((await fetch(base + '/api/steal', { method: 'POST' })).status).toBe(503);
+    let calls = 0;
+    const handle = createApp({
+      webDir: join(dir, 'web'), evidence: () => evidence, ctx: { config: { explorer: 'x' } } as unknown as IkrarCtx,
+      contract: () => '', checksPerMinute: 2, now: () => clock,
+      steal: { perIpPerMinute: 1, run: async () => { calls++; return { unchanged: true } as never; } },
+    });
+    const srv = createServer((q, s) => void handle(q, s));
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+    const b = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+    expect((await fetch(b + '/api/steal', { method: 'POST' })).status).toBe(200);
+    expect((await fetch(b + '/api/steal', { method: 'POST' })).status).toBe(429);
+    clock += 61_000;
+    expect((await fetch(b + '/api/steal', { method: 'POST' })).status).toBe(200);
+    expect(calls).toBe(2);
+    srv.close();
+  });
+});

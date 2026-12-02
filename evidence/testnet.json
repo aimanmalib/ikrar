@@ -428,5 +428,64 @@
       "tx": "46F1691FC4FB8A02A4BDC0ACD19A88C614AA321CE6F20C3A8809FC13F0727B25",
       "height": 11152554
     }
-  ]
+  ],
+  "practice": {
+    "account": "qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5",
+    "evm": "0xc164aE10b52F7892Cd824B6136E44836c9484889",
+    "jobId": "6",
+    "createTx": "0xdb650076f313d5fa157386abea7acd446f4952b07ab9959ab55b799e75cc023b",
+    "windowTx": "D62E15181701092AEC0BC5F99D3CD80443DEF333A7993C35464BD667A7248D17",
+    "fundTx": "DBF96799EDDC99CE3D3ADB5A514C53C33D40DC116585FC386C87E815C49AB3D3"
+  },
+  "stealDrill": {
+    "account": "qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5",
+    "evm": "0xc164aE10b52F7892Cd824B6136E44836c9484889",
+    "jobId": "6",
+    "before": {
+      "balanceUqor": "143229",
+      "sequence": "3",
+      "evmNonce": 3,
+      "windowLive": false,
+      "keyRegistered": true,
+      "jobStage": "Funded",
+      "jobRefunded": "0"
+    },
+    "after": {
+      "balanceUqor": "143229",
+      "sequence": "3",
+      "evmNonce": 3,
+      "windowLive": false,
+      "keyRegistered": true,
+      "jobStage": "Funded",
+      "jobRefunded": "0"
+    },
+    "attempts": [
+      {
+        "action": "bank-send",
+        "lane": "native",
+        "accepted": false,
+        "answer": "broadcast refused 4AA684F1FF2E3DBBF7C989E939A54DCBAE673E7A48373DFB1AE205A059583C4E: code 20 account qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "action": "window-open",
+        "lane": "native",
+        "accepted": false,
+        "answer": "broadcast refused 9A5A6AD4618FFCA1389F8DD418502050B873F4F1897FA2F9036DDC676A958AE4: code 20 account qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "action": "evm-refund",
+        "lane": "evm",
+        "accepted": false,
+        "answer": "Details: failed to broadcast transaction: the EVM authorisation window for qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5 does not admit this transaction (remaining: 34 blocks, 0 transactions, 0 uqor; this transaction needs 33750 uqor): EVM authorisation window exhausted: EVM authorisation window exhausted [cosmossdk.io/errors@v1.0.2/errors.go:77]"
+      },
+      {
+        "action": "pq-key-replace",
+        "lane": "native",
+        "accepted": false,
+        "answer": "broadcast refused 2C21016AA02A3F408D66807FCD327136D193A570A6DD0AE15F6EA641AE70D01F: code 234 account qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature"
+      }
+    ],
+    "unchanged": true,
+    "ranAt": "2026-12-02T15:06:57.753Z"
+  }
 }

@@ -13,6 +13,8 @@ services:
       IKRAR_VIDEO_DIR: /srv/video
       # The demo accounts' phrase for "Run a job now" (never the project accounts). Absent = the button is off.
       IKRAR_DEMO_ACCOUNTS: /run/ikrar/demo-accounts.json
+      # Only the secp256k1 key of the practice account, for the classical-key drill. Absent = the drill is off.
+      IKRAR_PRACTICE_KEY: /run/ikrar/practice-classical.json
     volumes:
       # The demo video: a host folder, read-only, outside the image.
       - ${IKRAR_VIDEO_DIR:?set IKRAR_VIDEO_DIR in deploy/hos.env}:/srv/video:ro

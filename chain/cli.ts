@@ -7,6 +7,10 @@ import { loadTestnet } from './config.js';
 import { viemLane } from './evm.js';
 import { loadEvidence, saveEvidence } from './evidence.js';
 import { demoParties as demoPartiesOf, runDemo, type DemoConfig } from './demo.js';
+import { readClassicalKey, stealDrill } from './steal.js';
+import { encodeFunctionData, parseEther } from 'viem';
+import { chmodSync, existsSync } from 'node:fs';
+import { openWindow, sendEvm } from './window.js';
 import { deploy, loadArtifact, recordProbes, runJob, windowRefusals, type IkrarCtx, type JobsConfig } from './ikrar.js';
 import { restLane } from './lane.js';
 
@@ -119,6 +123,41 @@ async function main(cmd: string | undefined): Promise<void> {
       if (!at) throw new Error('deploy first');
       const r = await runDemo(c, at, await demoParties(demoFile, demoCfg()), demoCfg(), (s, id) => log(`${s.step} ${id ?? ''} ${s.tx} ${s.paidWei ?? ''}`));
       log(`job ${r.jobId}: ${r.stage}`);
+    } else if (cmd === 'steal-setup') {
+      // The practice account: a key-holding homeowner of one open job. Writes the classical-only key file.
+      const at = ev.contract?.address;
+      if (!at) throw new Error('deploy first');
+      const d = demoCfg() as DemoConfig & { practice: { index: number; fundQor: string; depositQor: string; deadlineSeconds: number } };
+      const dp = await demoParties(demoFile, d);
+      const pa = actorFrom('homeowner', await deriveUnifiedAccount(readMnemonic(demoFile), d.practice.index), cfg.nativeId, await resolveSignBytesVersion({ chainId: cfg.nativeId, rest: cfg.rest }));
+      log(`practice: ${pa.cosmos} ${pa.evm}`);
+      const keyFile = resolve(root, 'state/practice-classical.json');
+      if (existsSync(keyFile)) throw new Error('state/practice-classical.json exists; the practice job is already set up');
+      const t = await topUp(c, a.homeowner, pa, d.practice.fundQor);
+      if (t) log(`funded ${t.tx}`);
+      await registerKey(c, pa);
+      const deposit = parseEther(d.practice.depositQor);
+      const gas = BigInt(d.gas.create);
+      const now = await c.evm.timestamp();
+      const data = encodeFunctionData({ abi: c.art.abi, functionName: 'createJob', args: [dp.installer.evm, dp.meter.evm, 5000n, now + BigInt(d.practice.deadlineSeconds), 3000, 2000] });
+      const sim = await c.evm.call({ from: pa.evm, to: at, data, value: deposit });
+      if (!sim.ok) throw new Error('createJob would be refused');
+      const w = await openWindow(c, pa, [{ gas, value: deposit }], [at], d.windowBlocks);
+      const r = await sendEvm(c, pa, { to: at, data, gas, value: deposit });
+      const jobId = BigInt(r.logs.find((l) => l.address.toLowerCase() === at.toLowerCase() && l.topics.length > 1)!.topics[1]!).toString();
+      log(`practice job ${jobId}: ${r.hash} (window ${w.tx})`);
+      const acc = await deriveUnifiedAccount(readMnemonic(demoFile), d.practice.index);
+      writeFileSync(keyFile, JSON.stringify({ version: 1, privateKey: acc.privateKey, publicKey: acc.publicKey, cosmos: acc.cosmos, jobId }) + '\n', { mode: 0o600, flag: 'wx' });
+      chmodSync(keyFile, 0o600);
+      (ev as unknown as Record<string, unknown>).practice = { account: pa.cosmos, evm: pa.evm, jobId, createTx: r.hash, windowTx: w.tx, fundTx: t?.tx };
+    } else if (cmd === 'steal-run') {
+      const at = ev.contract?.address;
+      if (!at) throw new Error('deploy first');
+      const k = readClassicalKey(resolve(root, 'state/practice-classical.json'));
+      const res = await stealDrill(c, at, k, { cosmos: a.keyless.cosmos, evm: a.keyless.evm });
+      for (const x of res.attempts) log(`${x.action}: ${x.accepted ? 'ACCEPTED' : 'refused'} — ${x.answer}`);
+      log(`state unchanged: ${res.unchanged}`);
+      (ev as unknown as Record<string, unknown>).stealDrill = { ...res, ranAt: new Date().toISOString() };
     } else if (cmd === 'window-refusals') {
       const at = ev.contract?.address;
       if (!at) throw new Error('deploy first');

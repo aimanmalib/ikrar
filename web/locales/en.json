@@ -99,5 +99,18 @@
   "run.unavailable": "Live runs are paused: {reason}. The recorded jobs below show every step.",
   "run.who.homeowner": "homeowner",
   "run.who.installer": "installer",
-  "run.who.meter": "meter"
+  "run.who.meter": "meter",
+  "steal.title": "Steal the deposit with the homeowner's classical key",
+  "steal.lede": "On Q-Day a quantum computer could recover a secp256k1 private key from its public key. This server holds exactly that for a practice account: the homeowner of job #{job}, with {dep} QOR locked in Ikrar and its own balance. It does not hold the account's ML-DSA-87 key. One press tries four ways to take the money with the classical key alone, and shows the chain's own answer to each.",
+  "steal.button": "Try to steal it",
+  "steal.running": "Signing with the classical key alone and sending to the testnet…",
+  "steal.bank-send": "Send the account's QOR to the thief",
+  "steal.window-open": "Open an EVM window with no limits",
+  "steal.evm-refund": "Close the job early through the EVM lane",
+  "steal.pq-key-replace": "Replace the post-quantum key with the thief's",
+  "steal.refused": "Refused by the chain",
+  "steal.accepted": "Accepted",
+  "steal.unchanged": "Nothing moved. Before and after: balance {bal} QOR, job #{job} {stage}, post-quantum key still the owner's.",
+  "steal.changed": "The account changed. Check the transactions above.",
+  "steal.failed": "The drill did not finish ({error}). Run it again."
 }

@@ -99,5 +99,18 @@
   "run.unavailable": "Larian langsung dijeda: {reason}. Kerja yang direkod di bawah menunjukkan setiap langkah.",
   "run.who.homeowner": "pemilik rumah",
   "run.who.installer": "pemasang",
-  "run.who.meter": "meter"
+  "run.who.meter": "meter",
+  "steal.title": "Curi deposit dengan kunci klasik pemilik rumah",
+  "steal.lede": "Pada Q-Day, komputer kuantum boleh mendapatkan kunci peribadi secp256k1 dari kunci awamnya. Pelayan ini memegang tepat itu bagi akaun latihan: pemilik rumah kerja #{job}, dengan {dep} QOR terkunci dalam Ikrar dan bakinya sendiri. Ia tidak memegang kunci ML-DSA-87 akaun itu. Satu tekan mencuba empat cara mengambil wang dengan kunci klasik sahaja, dan memaparkan jawapan rantai sendiri bagi setiap satu.",
+  "steal.button": "Cuba curi",
+  "steal.running": "Menandatangani dengan kunci klasik sahaja dan menghantar ke testnet…",
+  "steal.bank-send": "Hantar QOR akaun kepada pencuri",
+  "steal.window-open": "Buka tetingkap EVM tanpa had",
+  "steal.evm-refund": "Tutup kerja lebih awal melalui lorong EVM",
+  "steal.pq-key-replace": "Ganti kunci pasca-kuantum dengan kunci pencuri",
+  "steal.refused": "Ditolak oleh rantai",
+  "steal.accepted": "Diterima",
+  "steal.unchanged": "Tiada apa bergerak. Sebelum dan selepas: baki {bal} QOR, kerja #{job} {stage}, kunci pasca-kuantum masih milik pemiliknya.",
+  "steal.changed": "Akaun berubah. Semak transaksi di atas.",
+  "steal.failed": "Latihan tidak selesai ({error}). Jalankan lagi."
 }

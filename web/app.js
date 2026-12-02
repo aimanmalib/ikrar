@@ -141,6 +141,7 @@ async function runCase(c, btn, out) {
 function render() {
   renderCases();
   renderRun();
+  renderSteal();
   if (!state) return;
   renderMeter();
   renderJobs();
@@ -247,6 +248,48 @@ async function loadRun() {
   } catch {}
 }
 
+
+// ---------- Steal with the classical key ----------
+const STEAL = ['bank-send', 'window-open', 'evm-refund', 'pq-key-replace'];
+let lastSteal = null;
+
+function renderSteal() {
+  const p = state?.practice;
+  $('#steal-lede').textContent = t('steal.lede', { job: p?.jobId ?? '?', dep: '0.1' });
+  $('#steal-btn').disabled = !p;
+  const r = lastSteal ?? state?.stealDrill ?? null;
+  if (!r) return;
+  $('#steal-attempts').replaceChildren(...STEAL.map((a) => {
+    const x = r.attempts.find((y) => y.action === a);
+    if (!x) return el('li', {}, el('b', {}, t(`steal.${a}`)));
+    return el('li', {}, el('b', {}, t(`steal.${a}`)), el('span', { class: 'verdict' + (x.accepted ? ' ok' : '') }, x.accepted ? t('steal.accepted') : t('steal.refused')), el('code', {}, x.answer));
+  }));
+  const st = $('#steal-status');
+  st.className = 'run-status' + (r.unchanged ? ' done' : ' failed');
+  st.textContent = r.unchanged
+    ? t('steal.unchanged', { bal: (Number(r.after.balanceUqor) / 1e6).toLocaleString(), job: r.jobId, stage: t(`stage.${r.after.jobStage}`) })
+    : t('steal.changed');
+}
+
+async function runSteal() {
+  const btn = $('#steal-btn');
+  btn.disabled = true;
+  const st = $('#steal-status');
+  st.className = 'run-status';
+  st.textContent = t('steal.running');
+  try {
+    const r = await fetch('/api/steal', { method: 'POST' });
+    const body = await r.json();
+    if (!r.ok) { st.className = 'run-status failed'; st.textContent = body.error ?? String(r.status); return; }
+    lastSteal = body;
+    renderSteal();
+  } catch (e) {
+    st.textContent = t('steal.failed', { error: String(e.message || e) });
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function main() {
   site = await (await fetch('/site.json')).json();
   $('#code-link').href = site.contractSource;
@@ -259,6 +302,7 @@ async function main() {
   }
   $('#lang').addEventListener('click', () => loadLang(lang === 'en' ? 'ms' : 'en'));
   $('#run-btn').addEventListener('click', startRun);
+  $('#steal-btn').addEventListener('click', runSteal);
   await loadLang(pickLang());
   await loadState();
   loadRun();

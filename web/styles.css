@@ -135,3 +135,9 @@ section { padding-block: 48px; }
 .run-status.failed { color: var(--refuse); }
 .run-steps li.wait { color: var(--muted); }
 .run-steps li.wait::before { background: transparent; border: 2px dashed var(--line); }
+.attempts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.attempts li { border-top: 1px solid var(--line); padding-top: 10px; min-width: 0; }
+.attempts b { display: block; }
+.attempts .verdict { color: var(--refuse); font-weight: 650; }
+.attempts .verdict.ok { color: var(--sun-ink); }
+.attempts code { display: block; color: var(--muted); margin-top: 4px; font-size: 0.82rem; white-space: normal; }
