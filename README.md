@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-24456b" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-1c2733" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Post--Quantum%20dApp-e8b931" alt="Category: Post-Quantum dApp"></p>
 
 <p align="center"><b>Pay the solar installer only when the panels produce.</b> · <i>Bayar pemasang solar hanya bila panel menjana.</i><br>
-<a href="https://ikrar.sasateguh.com"><b>live demo</b></a> · <a href="https://ikrar.sasateguh.com/video/ikrar.mp4">demo video</a> · <a href="#try-it-in-two-minutes">try it</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://ikrar.sasateguh.com/video/ikrar.mp4"><b>▶︎ demo video, 97 s</b></a> · <a href="https://ikrar.sasateguh.com"><b>live demo, no wallet</b></a> · <a href="#try-it-in-two-minutes">try it</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Ikrar page: a meter counter reads 1,200 Wh of a 5,000 Wh target from the chain, beside the headline and the buttons Run a job now, Try to cheat it and Read the code."></p>
