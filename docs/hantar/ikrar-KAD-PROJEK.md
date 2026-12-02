@@ -24,7 +24,7 @@ A rooftop solar system is paid up front, and the homeowner only learns months la
 
 Ikrar puts the deposit in a contract on the QoreChain testnet and releases it in three steps. The installer signs M1 (installed, 30%). The homeowner signs M2 (commissioned, 20%). The meter signs readings of cumulative watt-hours, and the reading that reaches the target before the deadline releases the rest. If the deadline passes first, anyone can close the job and the rest goes back to the homeowner. Every signature is ML-DSA-87, and the contract checks it itself with the pqcVerify precompile, against the key the signer registered on chain with a proof of possession.
 
-Try it without a wallet at ikrar.sasateguh.com. The meter at the top reads an open job from the chain. Two finished jobs list their real transactions: one paid in full after the meter reached 5,040 Wh of a 5,000 Wh target, one refunded after its deadline. Under "Try to cheat it", each button asks the testnet contract, right then, to accept a forged meter signature, a replayed signature, an installer with no post-quantum key, or an early refund. Nothing is sent; the page shows the contract's own error and the block number.
+Try it without a wallet at ikrar.sasateguh.com. Press "Run a job now": in about 40 seconds the page opens a scoped window, locks a 0.05 QOR deposit, and M1, M2 and a meter reading at the target land one by one, each signed with ML-DSA-87 and linked to the explorer, until the job is released. It runs from separate demo accounts. The meter at the top reads an open job from the chain. Two finished jobs list their real transactions: one paid in full after the meter reached 5,040 Wh of a 5,000 Wh target, one refunded after its deadline. Under "Try to cheat it", each of six buttons asks the testnet contract, right then, to accept a forged meter signature, a replayed signature (two of them resend the exact bytes of real transactions), an installer with no post-quantum key, or an early refund. Nothing is sent; the page shows the contract's own error, the block number and why it was refused.
 
 Every call goes through a scoped EVM window: one allowed target (the Ikrar contract), a transaction count and a value cap. In such a window the chain itself refused a transfer to another address and a deposit above the cap.
 
@@ -45,9 +45,11 @@ Each signed step reads the signer's key from the pqcKeyStatus precompile (0x…0
 
 On the testnet (contract 0x333d6dd1d4df71977235e646d073993f37e6a607): the homeowner, installer and meter registered ML-DSA-87 keys with proof of possession; job 0 ran deposit, M1, M2 and two meter readings to release (final reading 0x72fdad8ae9be9c888a21b18c5f8e0c4da41c90cc84f559ba2fea850b86b84681); job 1 was refunded after a 150-second deadline (0x276723a80bea9dbd9f012ab1103024b95f736984bc90d661aee3c4a1d27b64c0); job 2 stays open for the live checks. Every window was scoped to the contract with a transaction count and a value cap; the deployment used an unscoped one-transaction window because the chain refuses a creation in a scoped one. All hashes are in evidence/testnet.json.
 
+The "Run a job now" button runs the same flow from the server with three demo accounts (their own phrase, never the project's), one run at a time, limited per visitor and per day, each run capped by its own scoped window.
+
 Kit: @qorechain/sdk 0.14.0 for key registration, proof of possession, ML-DSA-87 signing, hybrid-signed Native transactions and the window messages; viem for the EVM side.
 
-Tests: 24 unit tests, 4 fuzz tests and 3 invariants in Foundry (money in equals money held plus money out; paid plus refunded never exceeds a deposit; a forged signature is never accepted), 10 vitest tests for the server, and Playwright on Chromium and WebKit (iPhone 13) against the live site. CI runs Foundry's lints with warnings as errors, and gitleaks.
+Tests: 24 unit tests, 4 fuzz tests and 3 invariants in Foundry (money in equals money held plus money out; paid plus refunded never exceeds a deposit; a forged signature is never accepted), 14 vitest tests for the server and the run button, and Playwright on Chromium and WebKit (iPhone 13) against the live site, including a real run to Released. CI runs Foundry's lints with warnings as errors, and gitleaks.
 
 Audit: QCAI in two stages (Testnet, Ethereum EVM/Solidity) on the deployed source scored 82 and 78; each finding is answered in docs/AUDIT.md, with regression tests for the reentrancy and overflow findings. Forge lint, Slither and Sisir ran on the draft and the final contract.
 
@@ -78,6 +80,7 @@ qor1xv7km5w5macewu34uerdquue8um7dfs8tmvwdv
 qor14cvwqfxxn38spppl8yrftm0yuhzs5w5xkygug6
 qor16d2tu39gvlsur30tjceyynuzmrl6c00acz34yx
 qor1aycxuwp6zszxsd2xm2ymgm3ctsfdsa99w5r26u
+qor1hgzewqz52le0nr3fr2ynpewpdwhmexkdnwdx22
 ```
 
 | # | Alamat | Peranan | Bukti |
@@ -86,6 +89,7 @@ qor1aycxuwp6zszxsd2xm2ymgm3ctsfdsa99w5r26u
 | 2 | `qor14cvw…ug6` | homeowner, penghantar SETIAP transaksi EVM + tetingkap | akaun 25819, urutan 22 |
 | 3 | `qor16d2t…4yx` | installer (daftar kunci; menandatangani M1) | akaun 25821 |
 | 4 | `qor1aycx…26u` | meter (daftar kunci; menandatangani bacaan) | akaun 25822 |
+| 5 | `qor1hgze…x22` | homeowner DEMO (butang Run a job now): tetingkap berskop + setiap tx larian | kunci ML-DSA-87 tx 7206A205…0331; larian kerja 3–5 |
 
 **SDKs untuk ditanda** (dalam `package.json`): `QoreChain SDK` — `@qorechain/sdk` 0.14.0 sahaja.
 
