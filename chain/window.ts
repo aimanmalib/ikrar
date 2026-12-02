@@ -36,8 +36,14 @@ export interface WindowRecord extends TxRecord {
 
 /** Open a window for exactly `calls`, scoped to `targets` (empty only for a deployment). Never widens a live one. */
 export async function openWindow(ctx: EvmCtx, actor: Actor, calls: { gas: bigint; value?: bigint }[], targets: Hex[]): Promise<WindowRecord> {
-  const before = await ctx.lane.window(actor.cosmos);
-  if (before.live) throw new Error(`${actor.role}: a window is already open for ${before.remainingBlocks} more blocks; run again after it ends`);
+  // A live window is never widened or replaced: wait for it to end (bounded), then open the new one.
+  for (let i = 0; ; i++) {
+    const before = await ctx.lane.window(actor.cosmos);
+    if (!before.live) break;
+    if (i >= 90) throw new Error(`${actor.role}: a window is still open for ${before.remainingBlocks} more blocks`);
+    ctx.log(`${actor.role}: waiting for the open window to end (${before.remainingBlocks} blocks)`);
+    await new Promise((r) => setTimeout(r, 4000));
+  }
   const maxValue = windowValue(calls, BigInt(ctx.config.evmFees.maxFeePerGasWei));
   const msg = openEvmWindowMsg({
     sender: actor.cosmos,
