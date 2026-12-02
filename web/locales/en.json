@@ -65,7 +65,7 @@
   "foot.audit": "QCAI audit notes",
   "foot.testnet": "QoreChain testnet qorechain-diana. Test QOR has no value.",
   "foot.built": "Built for Build Before Q-Day by a solo builder in Malaysia.",
-  "video.title": "Two-minute walkthrough",
+  "video.title": "Walkthrough, 97 seconds",
   "step.returned": "{amount} QOR back to the homeowner",
   "how.window.refused": "The chain refused, before any contract ran:",
   "how.window.refused.other-target": "a 0.01 QOR transfer to another address",
@@ -82,7 +82,7 @@
   "cheat.early-refund.why": "Why: the deposit goes back only after the deadline, and nobody can move it earlier.",
   "cheat.original": "original transaction",
   "run.title": "Run a job yourself",
-  "run.lede": "One press runs a small job on the testnet from the demo accounts: a 0.05 QOR deposit, M1 signed by the installer, M2 by the homeowner, then a meter reading at the target that releases the rest. About 40 seconds. Every step is a real transaction you can open.",
+  "run.lede": "One press runs a small job on the testnet from the demo accounts: a 0.05 QOR deposit, M1 signed by the installer, M2 by the homeowner, then a meter reading at the target that releases the rest. Under a minute. Every step is a real transaction you can open.",
   "run.button": "Run a job now",
   "run.running": "Running on the testnet…",
   "run.joined": "Someone else just started a run. You are watching it.",
@@ -125,5 +125,6 @@
   "verify.rejected": "rejected",
   "verify.accepted": "accepted (unexpected)",
   "verify.summary": "{ok} of {n} signatures are valid against the keys on chain; all {n} altered copies were rejected. Checked in {ms} ms in this browser.",
-  "verify.failed": "Could not run the check ({error})."
+  "verify.failed": "Could not run the check ({error}).",
+  "job.number": "job #{id}"
 }

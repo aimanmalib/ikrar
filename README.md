@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-24456b" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-1c2733" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Post--Quantum%20dApp-e8b931" alt="Category: Post-Quantum dApp"></p>
 
 <p align="center"><b>Pay the solar installer only when the panels produce.</b> · <i>Bayar pemasang solar hanya bila panel menjana.</i><br>
-<a href="https://ikrar.sasateguh.com/video/ikrar.mp4"><b>▶︎ demo video, 97 s</b></a> · <a href="https://ikrar.sasateguh.com"><b>live demo, no wallet</b></a> · <a href="#try-it-in-two-minutes">try it</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://ikrar.sasateguh.com/video/ikrar.mp4"><b>▶︎ demo video, 97 s</b></a> · <a href="https://ikrar.sasateguh.com"><b>live demo, no wallet</b></a> · <a href="#judges-in-2-minutes-try-it">judges in 2 minutes</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Ikrar page: a meter counter reads 1,200 Wh of a 5,000 Wh target from the chain, beside the headline and the buttons Run a job now, Try to cheat it and Read the code."></p>
@@ -32,11 +32,11 @@ that a stolen classical (secp256k1) key cannot imitate.
 
 I built Ikrar for Build Before Q-Day: The QoreChain Developer Fest, in the Post-Quantum dApp category.
 
-## Try it in two minutes
+## Judges in 2 minutes: try it
 
 No wallet needed. Open **[ikrar.sasateguh.com](https://ikrar.sasateguh.com)**.
 
-1. Under **Run a job yourself**, press **Run a job now**. In about 40 seconds the page opens a scoped window, locks a
+1. Under **Run a job yourself**, press **Run a job now**. In well under a minute (18 to 35 s in our runs) the page opens a scoped window, locks a
    0.05 QOR deposit, then M1 (installer), M2 (homeowner) and a meter reading at the target land one by one, each signed
    with ML-DSA-87 and linked to the explorer, until the job is released. It runs from separate demo accounts, three
    times an hour per visitor (`config/demo.json`).
@@ -166,6 +166,9 @@ a 1 QOR deposit to Ikrar was refused because it was above the window's value cap
 
 `bash scripts/gerbang-ujian.sh` runs everything CI runs:
 
+- **On the testnet, with the real precompiles**: `pnpm chain probes` sends every refusal case as an `eth_call` to the
+  deployed contract, so `pqcKeyStatus` and `pqcVerify` themselves reject the forged, replayed and wrong-signer signatures;
+  the page runs the same cases live.
 - **Foundry**: 24 unit tests, 4 fuzz tests (512 runs each) and 3 invariants (256 runs × 64 calls) in
   [`contracts/test/`](contracts/test). The invariants check that money in equals money held plus money out, that paid
   plus refunded never exceeds a job's deposit, that a released job paid exactly its deposit, and that a forged
@@ -201,8 +204,9 @@ with `forge lint`, Slither 0.11.3 and Sisir, labelled there as not QCAI. It also
   Ikrar proves who signed, not that the sun shone.
 - The deposit is native test QOR, not a stable token, so a scoped window's value cap can bound it.
 - Testnet only. The contract has no owner, no pause and no upgrade path: a defect means a new deployment.
-- On the testnet every EVM transaction was charged its full gas limit at the fee cap (0.16875 QOR for a 1.5M gas call),
-  so the fixed gas limits in `config/jobs.json` are generous on purpose.
+- On the testnet the receipts report half of each call's gas limit as gas used, while the explorer shows the fee
+  as the full limit at the fee cap (0.16875 QOR for a 1.5M-gas call of the first jobs). The demo runs therefore use
+  tight limits from measured estimates (`config/demo.json`).
 
 ## AI disclosure
 
@@ -239,6 +243,8 @@ I built this project. I run [Sasa Teguh](https://sasateguh.com), a studio in Mal
 
 ## Bahasa Melayu
 
+**Juri dalam 2 minit:** buka [ikrar.sasateguh.com/?lang=ms](https://ikrar.sasateguh.com/?lang=ms) tanpa dompet, tekan "Jalankan kerja sekarang", kemudian "Cuba curi" dan "Semak tandatangan"; video 97 saat di [ikrar.sasateguh.com/video/ikrar.mp4](https://ikrar.sasateguh.com/video/ikrar.mp4).
+
 Ikrar ialah escrow untuk pemasangan solar atas bumbung di testnet QoreChain. Pemilik rumah mendeposit QOR ujian ke dalam
 kontrak, dan pemasang dibayar dalam tiga langkah: M1 dipasang (ditandatangani pemasang), M2 ditauliah (ditandatangani
 pemilik rumah) dan M3 penjanaan, iaitu bacaan meter yang ditandatangani meter. Setiap tandatangan ialah ML-DSA-87 dan
@@ -247,7 +253,7 @@ Jika meter belum mencapai sasaran pada tarikh akhir, sesiapa boleh menutup kerja
 rumah. Cuba dalam pelayar, tanpa dompet, dalam Bahasa Melayu di
 [ikrar.sasateguh.com/?lang=ms](https://ikrar.sasateguh.com/?lang=ms): bahagian "Cuba menipunya" meminta kontrak di
 testnet menerima tandatangan palsu atau yang diulang, dan memaparkan ralat kontrak itu sendiri dan sebabnya. Butang
-"Jalankan kerja sekarang" menjalankan satu kerja kecil di testnet dari akaun demo dalam kira-kira 40 saat: tetingkap
+"Jalankan kerja sekarang" menjalankan satu kerja kecil di testnet dari akaun demo dalam kurang dari seminit: tetingkap
 berskop, deposit 0.05 QOR, M1, M2 dan bacaan meter, setiap satu transaksi sebenar. Butang "Cuba curi" ialah latihan
 Q-Day: pelayan hanya memegang kunci secp256k1 akaun latihan, dan rantai menolak keempat-empat cubaan mengambil wangnya.
 Pelayar anda juga boleh menyemak semula setiap tandatangan dengan `@qorechain/pqc`. Audit QCAI dua peringkat memberi

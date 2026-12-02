@@ -24,7 +24,7 @@ A rooftop solar system is paid up front, and the homeowner only learns months la
 
 Ikrar puts the deposit in a contract on the QoreChain testnet and releases it in three steps. The installer signs M1 (installed, 30%). The homeowner signs M2 (commissioned, 20%). The meter signs readings of cumulative watt-hours, and the reading that reaches the target before the deadline releases the rest. If the deadline passes first, anyone can close the job and the rest goes back to the homeowner. Every signature is ML-DSA-87, and the contract checks it itself with the pqcVerify precompile, against the key the signer registered on chain with a proof of possession.
 
-Try it without a wallet at ikrar.sasateguh.com. Press "Run a job now": in about 40 seconds the page opens a scoped window, locks a 0.05 QOR deposit, and M1, M2 and a meter reading at the target land one by one, each signed with ML-DSA-87 and linked to the explorer, until the job is released. It runs from separate demo accounts. The meter at the top reads an open job from the chain. Two finished jobs list their real transactions: one paid in full after the meter reached 5,040 Wh of a 5,000 Wh target, one refunded after its deadline. Under "Try to cheat it", each of six buttons asks the testnet contract, right then, to accept a forged meter signature, a replayed signature (two of them resend the exact bytes of real transactions), an installer with no post-quantum key, or an early refund. Nothing is sent; the page shows the contract's own error, the block number and why it was refused.
+Try it without a wallet at ikrar.sasateguh.com. Press "Run a job now": in well under a minute the page opens a scoped window, locks a 0.05 QOR deposit, and M1, M2 and a meter reading at the target land one by one, each signed with ML-DSA-87 and linked to the explorer, until the job is released. It runs from separate demo accounts. The meter at the top reads an open job from the chain. Two finished jobs list their real transactions: one paid in full after the meter reached 5,040 Wh of a 5,000 Wh target, one refunded after its deadline. Under "Try to cheat it", each of six buttons asks the testnet contract, right then, to accept a forged meter signature, a replayed signature (two of them resend the exact bytes of real transactions), an installer with no post-quantum key, or an early refund. Nothing is sent; the page shows the contract's own error, the block number and why it was refused.
 
 Press "Try to steal it" for a Q-Day drill: the server holds only the secp256k1 key of a practice homeowner with a deposit locked in Ikrar, the key a quantum attacker could recover. It tries to send the account's QOR, open an unlimited EVM window, close the job early through the EVM lane and replace the post-quantum key. The chain refuses all four in its own words, and nothing moves.
 
@@ -61,7 +61,7 @@ Credit: QoreChain's build-before-qday examples (Apache-2.0), Workshop 2 vault fo
 ```
 <!-- dibina akhir -->
 
-**Cover image**: `brand/ikrar-cover.png` (1920 × 1080, 16:9, < 1 MB) — salinan di FILE DROP `~/portal/uploads/ikrar-cover.png`.
+**Cover image**: `brand/ikrar-cover.png` (1920 × 1080, 16:9, < 1 MB).
 
 **Public GitHub repository**
 ```
@@ -95,7 +95,7 @@ qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5
 | 3 | `qor16d2t…4yx` | installer (daftar kunci; menandatangani M1) | akaun 25821 |
 | 4 | `qor1aycx…26u` | meter (daftar kunci; menandatangani bacaan) | akaun 25822 |
 | 6 | `qor1c9j2…0u5` | homeowner LATIHAN (latihan kunci klasik): kerja #6, deposit 0.1 QOR | kunci ML-DSA-87 tx 807BFC1D…4D7A; createJob 0xdb650076… |
-| 5 | `qor1hgze…x22` | homeowner DEMO (butang Run a job now): tetingkap berskop + setiap tx larian | kunci ML-DSA-87 tx 7206A205…0331; larian kerja 3–5 |
+| 5 | `qor1hgze…x22` | homeowner DEMO (butang Run a job now): tetingkap berskop + setiap tx larian | kunci ML-DSA-87 tx 7206A205…0331; setiap larian «Run a job now» |
 
 **SDKs untuk ditanda** (dalam `package.json`): `QoreChain SDK` (`@qorechain/sdk` 0.14.0) · `qorechain-pqc` (`@qorechain/pqc` 0.2.3, `web/vendor/pqc.js` + `web/app.js` runVerify) · `QoreScan` (`@qorechain/qorescan` 0.1.0, devDependency, `scripts/cbom.sh`, `docs/cbom/cbom.json`, langkah CI).
 
@@ -111,4 +111,4 @@ qor1c9j2uy949auf9nvzfdsndezgxmy5sjyf3qn0u5
 
 JANGAN tanda: Cross-VM, QoreSeal, Smart accounts, Test tokens, AMM pools, Sign In With QoreChain, Asset Kit, QoreX integrations.
 
-**Special awards**: AI-native: **ya** · Regional: **Malaysia (Asia-Pacific)** · Quantum Campus: **YA** (pemilik pelajar berdaftar IUC; KEMAS KINI 13:15 UTC taklimat).
+**Special awards**: AI-native: **ya** · Regional: **Malaysia (Asia-Pacific)** · Quantum Campus: **YA**.

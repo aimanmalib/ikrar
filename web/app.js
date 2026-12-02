@@ -81,7 +81,7 @@ function renderJobs() {
     const stage = j.live?.stage ?? j.finalStage;
     return el('article', { class: 'job' },
       el('header', {}, el('h3', {}, t(`job.${j.label}`)), el('span', { class: 'stage' }, t(`stage.${stage}`))),
-      el('p', { class: 'meta' }, `${t('job.deposit')} ${qor(j.depositWei)} QOR · job #${j.id}`),
+      el('p', { class: 'meta' }, `${t('job.deposit')} ${qor(j.depositWei)} QOR · ${t('job.number', { id: j.id })}`),
       el('ol', { class: 'steps' }, ...j.steps.map(stepRow)));
   }));
   const wr = state.windowRefusals ?? [];
@@ -99,42 +99,56 @@ function renderJobs() {
   }
 }
 
+const cheatResults = new Map();
+
+function paintCase(c, out, why) {
+  const body = cheatResults.get(c);
+  if (!body) return;
+  if (body.kind === 'refused') {
+    out.className = 'result refused';
+    out.textContent = t('cheat.refused', { reason: body.reason, block: body.block.toLocaleString() });
+    why.replaceChildren(t(`cheat.${c}.why`), ...(body.replayOf ? [' ', el('a', { href: txUrl(body.replayOf), rel: 'noopener', target: '_blank' }, t('cheat.original'))] : []));
+    why.hidden = false;
+  } else {
+    out.className = 'result';
+    out.textContent = body.kind === 'limited' ? t('cheat.limited') : t('cheat.failed', { error: body.error });
+    why.hidden = true;
+  }
+}
+
 function renderCases() {
   const ul = $('#cases');
   const cases = state?.liveCases ?? ['forged', 'replay', 'replay-reading', 'replay-m1', 'keyless-party', 'early-refund'];
-  const keep = new Map([...ul.querySelectorAll('.result')].map((r) => [r.dataset.case, r]));
   ul.replaceChildren(...cases.map((c) => {
-    const result = keep.get(c) ?? el('p', { class: 'result', 'data-case': c, role: 'status' });
-    const why = keep.get(c)?.nextElementSibling ?? el('p', { class: 'why' });
-    if (!keep.has(c)) why.hidden = true;
+    const result = el('p', { class: 'result', 'data-case': c, role: 'status' });
+    const why = el('p', { class: 'why' });
+    why.hidden = true;
     const btn = el('button', { type: 'button' }, t('cheat.run'));
-    btn.addEventListener('click', () => runCase(c, btn, result));
+    btn.addEventListener('click', () => runCase(c, btn, result, why));
+    paintCase(c, result, why);
     return el('li', { class: 'case' }, el('h3', {}, t(`cheat.${c}`)), el('p', {}, t(`cheat.${c}.how`)), btn, result, why);
   }));
   const ws = state?.probes?.find((p) => p.case === 'wrong-signer');
-  $('#recorded').textContent = ws ? t('cheat.recorded', { reason: ws.reason, block: ws.block }) : '';
+  $('#recorded').textContent = ws ? t('cheat.recorded', { reason: ws.reason, block: ws.block.toLocaleString() }) : '';
 }
 
-async function runCase(c, btn, out) {
+async function runCase(c, btn, out, why) {
   btn.disabled = true;
   out.className = 'result';
   out.textContent = t('cheat.running');
+  why.hidden = true;
   try {
     const r = await fetch(`/api/check/${c}`, { method: 'POST' });
     const body = await r.json();
-    if (r.status === 429) out.textContent = t('cheat.limited');
-    else if (!r.ok) out.textContent = t('cheat.failed', { error: body.error ?? r.status });
-    else {
-      out.className = 'result refused flash';
-      out.textContent = t('cheat.refused', { reason: body.reason, block: body.block.toLocaleString() });
-      const why = out.nextElementSibling;
-      why.replaceChildren(t(`cheat.${c}.why`), ...(body.replayOf ? [' ', el('a', { href: txUrl(body.replayOf), rel: 'noopener', target: '_blank' }, t('cheat.original'))] : []));
-      why.hidden = false;
-    }
+    if (r.status === 429) cheatResults.set(c, { kind: 'limited' });
+    else if (!r.ok) cheatResults.set(c, { kind: 'failed', error: body.error ?? r.status });
+    else cheatResults.set(c, { kind: 'refused', reason: body.reason, block: body.block, replayOf: body.replayOf });
   } catch (e) {
-    out.textContent = t('cheat.failed', { error: String(e.message || e) });
+    cheatResults.set(c, { kind: 'failed', error: String(e.message || e) });
   } finally {
-    btn.disabled = false;
+    // The list may have been redrawn while waiting (state load, language switch): redraw from the results.
+    renderCases();
+    if (cheatResults.get(c)?.kind === 'refused') document.querySelector(`.result[data-case="${c}"]`)?.classList.add('flash');
   }
 }
 
@@ -142,6 +156,7 @@ function render() {
   renderCases();
   renderRun();
   renderSteal();
+  renderVerify();
   if (!state) return;
   renderMeter();
   renderJobs();
@@ -295,6 +310,22 @@ async function runSteal() {
 const hexToBytes = (h) => { const s = h.slice(2); const b = new Uint8Array(s.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(s.substr(i * 2, 2), 16); return b; };
 const STEP_LABEL = { Install: 'M1', Commission: 'M2', Production: 'M3' };
 
+let verifyResult = null;
+
+function renderVerify() {
+  const v = verifyResult;
+  if (!v) return;
+  const st = $('#verify-status');
+  if (v.error) { st.className = 'run-status failed'; st.textContent = t('verify.failed', { error: v.error }); return; }
+  $('#verify-list').replaceChildren(...v.rows.map(({ x, valid, tampered }) => el('li', {},
+    el('b', {}, t('verify.row', { job: x.jobId, step: STEP_LABEL[x.step], signer: t(`run.who.${x.signer}`) })),
+    el('span', { class: 'verdict' + (valid ? ' ok' : '') }, valid ? t('verify.valid') : t('verify.invalid')),
+    el('span', {}, ' · ' + t('verify.tampered', { r: tampered ? t('verify.accepted') : t('verify.rejected') }) + ' · '),
+    el('a', { href: txUrl(x.tx), rel: 'noopener', target: '_blank' }, `${t('step.tx')} ${short(x.tx)}`))));
+  st.className = 'run-status' + (v.ok === v.rows.length ? ' done' : ' failed');
+  st.textContent = t('verify.summary', { ok: v.ok, n: v.rows.length, ms: v.ms });
+}
+
 async function runVerify() {
   const btn = $('#verify-btn');
   const st = $('#verify-status');
@@ -306,26 +337,16 @@ async function runVerify() {
     const body = await r.json();
     if (!r.ok) throw new Error(body.error ?? String(r.status));
     const t0 = performance.now();
-    let ok = 0;
     const rows = body.signatures.map((x) => {
       const pub = hexToBytes(x.publicKey), msg = hexToBytes(x.message), sig = hexToBytes(x.signature);
-      const valid = mldsa87.verify(pub, msg, sig);
       const bad = sig.slice(); bad[100] ^= 1;
-      const tampered = mldsa87.verify(pub, msg, bad);
-      if (valid && !tampered) ok++;
-      return el('li', {}, el('b', {}, t('verify.row', { job: x.jobId, step: STEP_LABEL[x.step], signer: t(`run.who.${x.signer}`) })),
-        el('span', { class: 'verdict' + (valid ? ' ok' : '') }, valid ? t('verify.valid') : t('verify.invalid')),
-        el('span', {}, ' · ' + t('verify.tampered', { r: tampered ? t('verify.accepted') : t('verify.rejected') }) + ' · '),
-        el('a', { href: txUrl(x.tx), rel: 'noopener', target: '_blank' }, `${t('step.tx')} ${short(x.tx)}`));
+      return { x, valid: mldsa87.verify(pub, msg, sig), tampered: mldsa87.verify(pub, msg, bad) };
     });
-    const ms = Math.round(performance.now() - t0);
-    $('#verify-list').replaceChildren(...rows);
-    st.className = 'run-status' + (ok === rows.length ? ' done' : ' failed');
-    st.textContent = t('verify.summary', { ok, n: rows.length, ms });
+    verifyResult = { rows, ok: rows.filter((r) => r.valid && !r.tampered).length, ms: Math.round(performance.now() - t0) };
   } catch (e) {
-    st.className = 'run-status failed';
-    st.textContent = t('verify.failed', { error: String(e.message || e) });
+    verifyResult = { error: String(e.message || e) };
   } finally {
+    renderVerify();
     btn.disabled = false;
   }
 }

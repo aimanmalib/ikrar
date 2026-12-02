@@ -65,7 +65,7 @@
   "foot.audit": "Nota audit QCAI",
   "foot.testnet": "Testnet QoreChain qorechain-diana. QOR ujian tiada nilai.",
   "foot.built": "Dibina untuk Build Before Q-Day oleh pembina solo di Malaysia.",
-  "video.title": "Panduan dua minit",
+  "video.title": "Panduan, 97 saat",
   "step.returned": "{amount} QOR pulang kepada pemilik rumah",
   "how.window.refused": "Rantai menolak, sebelum mana-mana kontrak berjalan:",
   "how.window.refused.other-target": "pindahan 0.01 QOR ke alamat lain",
@@ -82,7 +82,7 @@
   "cheat.early-refund.why": "Kenapa: deposit hanya pulang selepas tarikh akhir, dan tiada siapa boleh mengalihkannya lebih awal.",
   "cheat.original": "transaksi asal",
   "run.title": "Jalankan kerja sendiri",
-  "run.lede": "Satu tekan menjalankan kerja kecil di testnet dari akaun demo: deposit 0.05 QOR, M1 ditandatangani pemasang, M2 oleh pemilik rumah, kemudian bacaan meter pada sasaran yang melepaskan bakinya. Kira-kira 40 saat. Setiap langkah ialah transaksi sebenar yang boleh dibuka.",
+  "run.lede": "Satu tekan menjalankan kerja kecil di testnet dari akaun demo: deposit 0.05 QOR, M1 ditandatangani pemasang, M2 oleh pemilik rumah, kemudian bacaan meter pada sasaran yang melepaskan bakinya. Kurang dari seminit. Setiap langkah ialah transaksi sebenar yang boleh dibuka.",
   "run.button": "Jalankan kerja sekarang",
   "run.running": "Sedang berjalan di testnet…",
   "run.joined": "Orang lain baru memulakan larian. Anda sedang menontonnya.",
@@ -125,5 +125,6 @@
   "verify.rejected": "ditolak",
   "verify.accepted": "diterima (tidak dijangka)",
   "verify.summary": "{ok} daripada {n} tandatangan sah terhadap kunci di rantai; kesemua {n} salinan yang diubah ditolak. Disemak dalam {ms} ms dalam pelayar ini.",
-  "verify.failed": "Semakan tidak dapat dijalankan ({error})."
+  "verify.failed": "Semakan tidak dapat dijalankan ({error}).",
+  "job.number": "kerja #{id}"
 }

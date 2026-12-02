@@ -1,5 +1,5 @@
 QCAI (dashboard.qorechain.io/audit, Testnet, Ethereum EVM/Solidity) — Ikrar stage 1 — 2026-12-02 (UTC)
-Sumber: contracts/src/Ikrar.sol @ 53fb64a, sha256 b6df07e3619372c3
+Source: contracts/src/Ikrar.sol @ 53fb64a, sha256 b6df07e3619372c3
 
 Security Report
 Export PDF

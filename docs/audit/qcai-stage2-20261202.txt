@@ -1,5 +1,5 @@
 QCAI (dashboard.qorechain.io/audit, Testnet, Ethereum EVM/Solidity) — Ikrar stage 2 — 2026-12-02 (UTC)
-Sumber: contracts/src/Ikrar.sol @ 691fd6a (tidak berubah sejak peringkat 1), sha256 b6df07e3619372c3
+Source: contracts/src/Ikrar.sol @ 691fd6a (unchanged since stage 1), sha256 b6df07e3619372c3
 
 Security Report
 Export PDF

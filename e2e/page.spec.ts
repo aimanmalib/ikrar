@@ -28,6 +28,22 @@ test('the page shows the jobs from the chain and a cheat attempt is refused', as
   expect(errors).toEqual([]);
 });
 
+test('Bahasa Melayu switch also translates results already on the page', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });
+  await page.goto('/?lang=en');
+  const first = page.locator('.case').first();
+  await first.getByRole('button').click();
+  await expect(first.locator('.result')).toContainText('Refused by the contract', { timeout: 45_000 });
+  await page.locator('#lang').click();
+  await expect(first.locator('.result')).toContainText('Ditolak oleh kontrak');
+  await expect(first.locator('.why')).toContainText('Kenapa');
+  await expect(page.locator('.job .meta').first()).toContainText('kerja #');
+  await page.locator('#lang').click();
+  expect(errors).toEqual([]);
+});
+
 test('Bahasa Melayu switch changes the text and survives a reload', async ({ page }) => {
   await page.goto('/?lang=en');
   await page.locator('#lang').click();
