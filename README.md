@@ -1,5 +1,187 @@
-# Ikrar
+<p align="center"><img src="brand/logo-512.png" width="112" height="112" alt="Ikrar"></p>
 
-Pay the solar installer only when the panels produce. A post-quantum milestone escrow on the QoreChain testnet, built for Build Before Q-Day.
+<h1 align="center">Ikrar</h1>
 
-Work in progress. See [docs/PLAN.md](docs/PLAN.md).
+<p align="center"><a href="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/ikrar/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/ikrar/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-24456b" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-1c2733" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Post--Quantum%20dApp-e8b931" alt="Category: Post-Quantum dApp"></p>
+
+<p align="center"><b>Pay the solar installer only when the panels produce.</b> · <i>Bayar pemasang solar hanya bila panel menjana.</i><br>
+<a href="https://ikrar.sasateguh.com"><b>live demo</b></a> · <a href="https://ikrar.sasateguh.com/video/ikrar.mp4">demo video</a> · <a href="#try-it-in-two-minutes">try it</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Ikrar page: a meter counter reads 1,200 Wh of a 5,000 Wh target from the chain, and two jobs list their real testnet transactions: one paid in full after the meter reached the target, one refunded after the deadline."></p>
+
+A rooftop solar system is paid up front, and the homeowner only finds out months later whether it produces what was
+promised. Splitting the payment into milestones helps, but someone still has to decide when a milestone is reached,
+and today that is a phone call or a signature on paper.
+
+Ikrar puts the deposit in a contract on the QoreChain testnet and releases it in three steps. Each step needs a
+post-quantum signature (ML-DSA-87, NIST FIPS 204) that the contract checks itself, on chain:
+
+| Step | Who signs | What the contract pays |
+|---|---|---|
+| M1 installed | the installer | 30% of the deposit to the installer |
+| M2 commissioned | the homeowner | 20% to the installer |
+| M3 production | the meter: a signed reading of cumulative Wh | the rest to the installer, once a reading reaches the target before the deadline |
+| no production by the deadline | nobody | anyone can close the job, and the rest goes back to the homeowner |
+
+The shares, the target and the deadline are set per job (`config/jobs.json` for the testnet runs). The meter is the
+part that matters: the last and largest payment depends on energy the panels really produced, signed by a device key
+that a stolen ECDSA key cannot imitate.
+
+I built Ikrar for Build Before Q-Day: The QoreChain Developer Fest, in the Post-Quantum dApp category.
+
+## Try it in two minutes
+
+No wallet needed. Open **[ikrar.sasateguh.com](https://ikrar.sasateguh.com)**.
+
+1. The meter at the top reads job 2 from the chain: 1,200 Wh of a 5,000 Wh target, so its last payment is still held.
+2. Under **Two jobs that ran on the testnet**, every row links to its transaction in the QoreChain explorer: one job
+   paid in full after the meter reached 5,040 Wh, one refunded after its deadline passed.
+3. Under **Try to cheat it**, press **Run it** on any of the four cases. The page asks the testnet contract, right then,
+   to accept a forged meter signature, a replayed signature, an installer with no post-quantum key, or an early refund.
+   It sends nothing and spends nothing (it is an `eth_call`), and shows the contract's own error and the block number.
+
+<p align="center"><img src="docs/images/screenshot-cheat.png" width="760" alt="The Try to cheat it section: the forged meter signature case shows Refused by the contract: BadSignature, with a block number."></p>
+
+To run the tests yourself:
+
+```sh
+git clone --recursive https://github.com/aimanmalib/ikrar && cd ikrar
+corepack enable && pnpm install
+bash scripts/gerbang-ujian.sh    # forge build + lint, unit/fuzz/invariant tests, typecheck, vitest, gitleaks
+```
+
+## How it works
+
+[`contracts/src/Ikrar.sol`](contracts/src/Ikrar.sol) holds every job. A signed step goes through `_verify`:
+
+1. read the signer's key from the **`pqcKeyStatus`** precompile (`0x…0a02`) and refuse it unless it is registered,
+   ML-DSA-87 (algorithm 1, 2,592 bytes) and has a proof of possession;
+2. rebuild the message the signer must have signed: the tag `Ikrar:milestone:v1`, the chain id, this contract, the job,
+   the step, the signer, the job's nonce and, for a reading, the Wh and the reading time;
+3. check the 4,627-byte signature with the **`pqcVerify`** precompile (`0x…0a01`);
+4. move the nonce and the stage, then pay. Every paying function is `nonReentrant`.
+
+The signer never has to send a transaction. On the testnet the homeowner's account carried all the signatures; the
+installer and the meter only signed. A signature works once, on one job, one step, one contract and one chain.
+
+**Scoped EVM windows.** On QoreChain an EVM transaction is accepted only inside a window opened by a transaction signed
+with both keys (secp256k1 and ML-DSA-87). Ikrar opens each window for exactly the calls it needs: one allowed target,
+the Ikrar contract; a transaction count; and a value cap equal to the deposit plus the gas limit × fee cap of each call
+([`chain/window.ts`](chain/window.ts)). The release job's window allowed 5 transactions and 3.84375 QOR. The deployment
+is the one exception: the chain refuses a contract creation in a scoped window, so it got a one-transaction window with
+no target list.
+
+The [`chain/`](chain) folder registers the keys with proof of possession, opens the windows, runs the jobs, signs with
+`@qorechain/sdk` and records everything in [`evidence/testnet.json`](evidence/testnet.json). Before signing, it reads
+`milestoneMessage` from the deployed contract and stops unless it matches the message built locally.
+
+## On the testnet
+
+Contract `0x333d6dd1d4df71977235e646d073993f37e6a607` on `qorechain-diana` (EVM chain id 9800), deployed in
+[0xf84871e8…74dc](https://explore.qore.network/tx/0xf84871e87b4e8ad329b84125c0df014b7aca0b4ca8c4daab1efea452390d74dc?network=testnet).
+Every transaction below was sent from the homeowner account `qor14cvwqfxxn38spppl8yrftm0yuhzs5w5xkygug6`
+(`0xaE18E024C69C4f00843f390695edE4e5C50a3A86`), which holds a registered ML-DSA-87 key.
+
+| Job | Step | Signed by | Transaction | Paid |
+|---|---|---|---|---|
+| 0, released | deposit 3 QOR | homeowner (sender) | [0x93f9f1fc…f468](https://explore.qore.network/tx/0x93f9f1fc47a0a35418f061070251a7be21cabb38cd18832e2f737e8366edf468?network=testnet) | |
+| | M1 installed | installer | [0x093e99c4…d701](https://explore.qore.network/tx/0x093e99c480c14ea93e90547b52f73e8ad9b071d9c68718f7ec497453789ad701?network=testnet) | 0.9 QOR |
+| | M2 commissioned | homeowner | [0x45e1183a…e6fb](https://explore.qore.network/tx/0x45e1183afad694e281e177d1805b5062cbae93a8f9288f747835819584e5e6fb?network=testnet) | 0.6 QOR |
+| | reading 2,100 Wh | meter | [0x2c02ca3d…189d](https://explore.qore.network/tx/0x2c02ca3de0e3bc2132e4336891c8ee56ef1832f3651ee957532d46298018189d?network=testnet) | nothing (below target) |
+| | reading 5,040 Wh | meter | [0x72fdad8a…4681](https://explore.qore.network/tx/0x72fdad8ae9be9c888a21b18c5f8e0c4da41c90cc84f559ba2fea850b86b84681?network=testnet) | 1.5 QOR, the rest |
+| 1, refunded | deposit 2 QOR | homeowner (sender) | [0x9f149340…0ea6](https://explore.qore.network/tx/0x9f149340789de2cd3f2ca91c6e5263bc20735407f6efb74c42dae78e96f20ea6?network=testnet) | |
+| | M1 installed | installer | [0x5916390a…a11a](https://explore.qore.network/tx/0x5916390a2b7db9c187d7e0cc44a08474a57c49e8a0fc0af11f3f04991b4ca11a?network=testnet) | 0.6 QOR |
+| | refund after the 150-second deadline | nobody | [0x276723a8…64c0](https://explore.qore.network/tx/0x276723a80bea9dbd9f012ab1103024b95f736984bc90d661aee3c4a1d27b64c0?network=testnet) | 1.4 QOR back |
+| 2, open | deposit 1 QOR, M1, M2, reading 1,200 Wh | installer, homeowner, meter | [0xd139b93b…1e64](https://explore.qore.network/tx/0xd139b93b18f2791f162227f3539513b606a22416c3bfe55d5070c6aa19641e64?network=testnet) and three more in the evidence file | 0.5 QOR so far |
+
+The ML-DSA-87 keys were registered with a proof of possession in Native-lane transactions `005F04AA…F28B` (homeowner),
+`286440FD…F4C0` (installer) and `6254FDAF…3ADC` (meter). The keyless account `qor125fp5mew5sg2etaeeaq2xrkzpf42y002684dly`
+never registered one.
+
+Refusals, read with `eth_call` against job 2 (`pnpm chain probes`):
+
+| Case | What was tried | Contract error | Block |
+|---|---|---|---|
+| forged | a reading signed by a fresh ML-DSA-87 key, not the meter's | `BadSignature` | 11,144,220 |
+| replay | the installer's real M1 signature, already used, sent as a reading | `BadSignature` | 11,144,221 |
+| wrong signer | a reading signed by the homeowner's real registered key | `BadSignature` | 11,144,222 |
+| keyless party | a new job naming the keyless account as installer | `NotQuantumReady` | 11,144,222 |
+| early refund | closing job 2 before its deadline | `NotPastDeadline` | 11,144,223 |
+
+And two refusals by the chain itself, before any contract ran: in a window scoped to Ikrar
+(`DA878FC7…6CA3`), a 0.01 QOR transfer to another address was refused ("the window does not list" that address), and
+a 1 QOR deposit to Ikrar was refused because it was above the window's value cap.
+
+## Tests
+
+`bash scripts/gerbang-ujian.sh` runs everything CI runs:
+
+- **Foundry**, 28 tests: 22 unit tests, 3 fuzz tests (512 runs each) and 3 invariants (256 runs × 64 calls) in
+  [`contracts/test/`](contracts/test). The invariants check that money in equals money held plus money out, that paid
+  plus refunded never exceeds a job's deposit, that a released job paid exactly its deposit, and that a forged
+  signature is never accepted. The precompiles are replaced by a stand-in in `MockPqc.sol`; the real ones are shown on
+  the testnet above.
+- **vitest**, 10 tests: message layout, the ABI copy, and the server (path traversal, rate limit, video byte ranges,
+  the signature it keeps private, versioned asset URLs).
+- **Playwright**, 2 tests on desktop Chromium and on WebKit as an iPhone 13, against the live site: the jobs load from
+  the chain, a cheat button gets `BadSignature`, no horizontal scroll, and the Bahasa Melayu switch.
+- `forge build --deny-warnings` (Foundry's lints), `forge fmt --check`, `tsc`, and `gitleaks` over the history and the
+  working tree.
+
+## Audit
+
+See [`docs/AUDIT.md`](docs/AUDIT.md): the draft and the final contract were each checked with `forge lint`, Slither
+0.11.3 and Sisir, and every finding is fixed, covered by a test, or explained. It also lists where `pqcVerify` and
+`pqcKeyStatus` are called and which tests cover each call.
+
+## Limits
+
+- **The two-stage QCAI audit was not run.** On 2 December 2026 the dashboard asked 150 test QOR per audit, and the
+  faucet gives 100 a day. The replacement is described above and labelled as not QCAI.
+- The meter is simulated: its ML-DSA-87 key lives in the setup on my server, not in a real meter. A real deployment
+  needs the key inside the meter's secure element, and a way to trust that the meter measures honestly.
+- Readings are cumulative Wh and must grow. A meter that lies by reporting more than it measured would get paid;
+  Ikrar proves who signed, not that the sun shone.
+- The deposit is native test QOR, not a stable token, so a scoped window's value cap can bound it.
+- Testnet only. The contract has no owner, no pause and no upgrade path: a defect means a new deployment.
+- On the testnet every EVM transaction was charged its full gas limit at the fee cap (0.16875 QOR for a 1.5M gas call),
+  so the fixed gas limits in `config/jobs.json` are generous on purpose.
+
+## AI disclosure
+
+I'm a solo builder. I built Ikrar with AI coding agents (Claude Code), and [AI_USAGE.md](AI_USAGE.md) says what they
+wrote and what I decided.
+
+## Built during the fest
+
+Every commit in this repository was made on 2 December 2026 (UTC), during the fest. Some code is reused from my other
+fest entry, Sisir, and is credited below.
+
+## Credits
+
+- QoreChain's official example [`qorechain/build-before-qday`](https://github.com/qorechain/build-before-qday)
+  (Apache-2.0), Workshop 2 `01-qday-vault`: the precompile addresses, the stand-in precompile pattern for Foundry tests,
+  and the two-stage audit layout.
+- [`aimanmalib/sisir`](https://github.com/aimanmalib/sisir) (Apache-2.0, my own entry, built during the fest):
+  `pqcKeyStatus` decoding, the REST and EVM lanes, the actor, window and account-file helpers, the test gate and the
+  deploy script. Each reused file says so at the top.
+- Packages: `@qorechain/sdk` 0.14.0 (key registration, proof of possession, ML-DSA-87 signing, windows), `viem`,
+  `forge-std`, `tsx`, `vitest`, `@playwright/test`. Font: Archivo (SIL Open Font License), from Google Fonts.
+
+## Licence
+
+[Apache License 2.0](LICENSE). Copyright 2026 Aiman Malib.
+
+## Bahasa Melayu
+
+Ikrar ialah escrow untuk pemasangan solar atas bumbung di testnet QoreChain. Pemilik rumah mendeposit QOR ujian ke dalam
+kontrak, dan pemasang dibayar dalam tiga langkah: M1 dipasang (ditandatangani pemasang), M2 ditauliah (ditandatangani
+pemilik rumah) dan M3 penjanaan, iaitu bacaan meter yang ditandatangani meter. Setiap tandatangan ialah ML-DSA-87 dan
+disemak oleh kontrak sendiri dengan prakompil `pqcVerify`, selepas membaca kunci penandatangan dari `pqcKeyStatus`.
+Jika meter belum mencapai sasaran pada tarikh akhir, sesiapa boleh menutup kerja itu dan bakinya pulang kepada pemilik
+rumah. Cuba dalam pelayar, tanpa dompet, dalam Bahasa Melayu di
+[ikrar.sasateguh.com/?lang=ms](https://ikrar.sasateguh.com/?lang=ms): bahagian "Cuba menipunya" meminta kontrak di
+testnet menerima tandatangan palsu atau yang diulang, dan memaparkan ralat kontrak itu sendiri. Audit QCAI dua peringkat
+tidak dijalankan kerana kos 150 QOR ujian setiap audit pada 2 Disember 2026. Dokumentasi lain dalam repositori ini
+dalam bahasa Inggeris.

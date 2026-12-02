@@ -9,6 +9,8 @@ export interface TestnetConfig {
   rest: string;
   evmRpc: string;
   explorer: string;
+  /** Query the explorer needs to open a testnet page, such as ?network=testnet. */
+  explorerQuery: string;
   denom: string;
   decimals: number;
   gasPriceUqor: string;

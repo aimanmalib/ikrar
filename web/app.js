@@ -38,7 +38,7 @@ const qor = (wei) => {
   return n.toLocaleString(lang === 'ms' ? 'ms-MY' : 'en-US', { maximumFractionDigits: 4 });
 };
 const short = (h) => (h ? `${h.slice(0, 10)}…${h.slice(-6)}` : '');
-const txUrl = (h) => `${state.explorer}/tx/${h}`;
+const txUrl = (h) => `${state.explorer}/tx/${h}${state.explorerQuery ?? ''}`;
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -140,7 +140,7 @@ function render() {
   renderJobs();
   const addr = state.contract;
   if (addr) {
-    $('#contract-link').href = `${state.explorer}/address/${addr}`;
+    $('#contract-link').href = `${state.explorer}/address/${addr}${state.explorerQuery ?? ''}`;
     $('#contract-addr').textContent = addr;
   }
 }

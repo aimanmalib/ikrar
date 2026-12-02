@@ -7,12 +7,30 @@
   "denom": "uqor",
   "decimals": 6,
   "gasPriceUqor": "0.15",
-  "gas": { "send": 400000, "registerKey": 500000, "openWindow": 400000 },
-  "evmFees": { "maxFeePerGasWei": "112500000000", "priorityFeeWei": "12500000000" },
-  "window": { "blocks": 120 },
+  "gas": {
+    "send": 400000,
+    "registerKey": 500000,
+    "openWindow": 400000
+  },
+  "evmFees": {
+    "maxFeePerGasWei": "112500000000",
+    "priorityFeeWei": "12500000000"
+  },
+  "window": {
+    "blocks": 120
+  },
   "waitSeconds": 90,
   "pollSeconds": 2,
-  "accounts": { "homeowner": 0, "installer": 1, "meter": 2, "keyless": 3 },
-  "funding": { "installerQor": "1", "meterQor": "1" },
-  "evidence": "evidence/testnet.json"
+  "accounts": {
+    "homeowner": 0,
+    "installer": 1,
+    "meter": 2,
+    "keyless": 3
+  },
+  "funding": {
+    "installerQor": "1",
+    "meterQor": "1"
+  },
+  "evidence": "evidence/testnet.json",
+  "explorerQuery": "?network=testnet"
 }
