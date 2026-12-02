@@ -1,0 +1,102 @@
+# Ikrar — KAD PROJEK (2 Dis 2026, sesi pembina IKRAR)
+
+Salin teks dalam blok kod tepat seperti tertulis (Inggeris). Angka dari `evidence/testnet.json`, `docs/AUDIT.md` dan gerbang
+ujian 2 Dis 2026 ±12:05 UTC (Foundry 29 lulus, vitest 10, Playwright 4).
+
+**Name**
+```
+Ikrar
+```
+
+**Tagline**
+```
+Pay the solar installer only when the panels produce: milestone escrow signed with ML-DSA-87.
+```
+
+**Category**: Post-Quantum dApp
+
+**Description**
+<!-- huraian mula -->
+```
+A rooftop solar system is paid up front, and the homeowner only learns months later whether it produces what was promised. Splitting the payment into milestones helps, but someone still has to say when a milestone is reached, and today that is a phone call or a paper form.
+
+Ikrar puts the deposit in a contract on the QoreChain testnet and releases it in three steps. The installer signs M1 (installed, 30%). The homeowner signs M2 (commissioned, 20%). The meter signs readings of cumulative watt-hours, and the reading that reaches the target before the deadline releases the rest. If the deadline passes first, anyone can close the job and the rest goes back to the homeowner. Every signature is ML-DSA-87, and the contract checks it itself with the pqcVerify precompile, against the key the signer registered on chain with a proof of possession.
+
+Try it without a wallet at ikrar.sasateguh.com. The meter at the top reads an open job from the chain. Two finished jobs list their real transactions: one paid in full after the meter reached 5,040 Wh of a 5,000 Wh target, one refunded after its deadline. Under "Try to cheat it", each button asks the testnet contract, right then, to accept a forged meter signature, a replayed signature, an installer with no post-quantum key, or an early refund. Nothing is sent; the page shows the contract's own error and the block number.
+
+Every call goes through a scoped EVM window: one allowed target (the Ikrar contract), a transaction count and a value cap. In such a window the chain itself refused a transfer to another address and a deposit above the cap.
+
+QCAI stage 1 scored the deployed source 82 with 5 findings. docs/AUDIT.md answers each one with a named regression test or the reason it does not apply.
+
+Limits: the meter is simulated, and its key lives on my server. Ikrar proves who signed a reading, not that the reading is true. Testnet only.
+
+I'm a solo builder in Malaysia. I built Ikrar with AI coding agents, and AI_USAGE.md says how.
+```
+<!-- huraian akhir -->
+
+**How it's made**
+<!-- dibina mula -->
+```
+One Solidity contract, Ikrar.sol, built and tested with Foundry. No owner, no pause, no upgrade path.
+
+Each signed step reads the signer's key from the pqcKeyStatus precompile (0x…0a02) and refuses it unless it is registered, ML-DSA-87 and has a proof of possession. It then checks the 4,627-byte signature with pqcVerify (0x…0a01) over a message that binds a domain tag, the chain id, the contract, the job, the step, the signer, the job's nonce and the reading. A signature works once. createJob requires all three parties to hold a proven key. Every paying function is nonReentrant and writes its state before the transfer.
+
+On the testnet (contract 0x333d6dd1d4df71977235e646d073993f37e6a607): the homeowner, installer and meter registered ML-DSA-87 keys with proof of possession; job 0 ran deposit, M1, M2 and two meter readings to release (final reading 0x72fdad8ae9be9c888a21b18c5f8e0c4da41c90cc84f559ba2fea850b86b84681); job 1 was refunded after a 150-second deadline (0x276723a80bea9dbd9f012ab1103024b95f736984bc90d661aee3c4a1d27b64c0); job 2 stays open for the live checks. Every window was scoped to the contract with a transaction count and a value cap; the deployment used an unscoped one-transaction window because the chain refuses a creation in a scoped one. All hashes are in evidence/testnet.json.
+
+Kit: @qorechain/sdk 0.14.0 for key registration, proof of possession, ML-DSA-87 signing, hybrid-signed Native transactions and the window messages; viem for the EVM side.
+
+Tests: 24 unit tests, 4 fuzz tests and 3 invariants in Foundry (money in equals money held plus money out; paid plus refunded never exceeds a deposit; a forged signature is never accepted), 10 vitest tests for the server, and Playwright on Chromium and WebKit (iPhone 13) against the live site. CI runs Foundry's lints with warnings as errors, and gitleaks.
+
+Audit: QCAI stage 1 (Testnet, Ethereum EVM/Solidity) scored 82; each finding is answered in docs/AUDIT.md, with regression tests for the reentrancy and overflow findings. Forge lint, Slither and Sisir ran on the draft and the final contract.
+
+Credit: QoreChain's build-before-qday examples (Apache-2.0), Workshop 2 vault for the precompile pattern and the audit layout; my own fest entry Sisir (Apache-2.0) for the key status decoding, the chain helpers and the deploy script.
+```
+<!-- dibina akhir -->
+
+**Cover image**: `brand/ikrar-cover.png` (1920 × 1080, 16:9, < 1 MB) — salinan di FILE DROP `~/portal/uploads/ikrar-cover.png`.
+
+**Public GitHub repository**
+```
+https://github.com/aimanmalib/ikrar
+```
+
+**Video**
+```
+https://ikrar.sasateguh.com/video/ikrar.mp4
+```
+
+**Demo**
+```
+https://ikrar.sasateguh.com
+```
+
+**Testnet addresses** (qor1, satu sebaris; semua 4 wujud di REST 2 Dis ±12:10 UTC)
+```
+qor1xv7km5w5macewu34uerdquue8um7dfs8tmvwdv
+qor14cvwqfxxn38spppl8yrftm0yuhzs5w5xkygug6
+qor16d2tu39gvlsur30tjceyynuzmrl6c00acz34yx
+qor1aycxuwp6zszxsd2xm2ymgm3ctsfdsa99w5r26u
+```
+
+| # | Alamat | Peranan | Bukti |
+|---|---|---|---|
+| 1 | `qor1xv7k…wdv` | kontrak Ikrar (`0x333d…a607`) | akaun 25823; `eth_getCode` ada kod |
+| 2 | `qor14cvw…ug6` | homeowner, penghantar SETIAP transaksi EVM + tetingkap | akaun 25819, urutan 22 |
+| 3 | `qor16d2t…4yx` | installer (daftar kunci; menandatangani M1) | akaun 25821 |
+| 4 | `qor1aycx…26u` | meter (daftar kunci; menandatangani bacaan) | akaun 25822 |
+
+**SDKs untuk ditanda** (dalam `package.json`): `QoreChain SDK` — `@qorechain/sdk` 0.14.0 sahaja.
+
+**Network features untuk ditanda**
+
+| Ciri | Di mana dalam kod | Tx dari alamat yang disenarai |
+|---|---|---|
+| `Hybrid ML-DSA-87 transactions` | `chain/actor.ts` (`send`, mod hybrid) | setiap tetingkap + pindahan dari alamat 2 |
+| `PQC key registration with proof of possession` | `chain/actor.ts` `registerKey` | alamat 2, 3, 4 |
+| `EVM window (incl. scoped)` | `chain/window.ts` | tetingkap berskop setiap kerja (alamat 2) |
+| `Solidity PQC signature check` | `contracts/src/Ikrar.sol` `_verify` (`pqcVerify`) | M1/M2/bacaan kerja 0–2 |
+| `Solidity PQC key status` | `contracts/src/Ikrar.sol` `_keyStatus` (`pqcKeyStatus`) | `createJob` + setiap langkah |
+
+JANGAN tanda: Cross-VM, QoreSeal, Smart accounts, Test tokens, AMM pools, Sign In With QoreChain, Asset Kit, QoreX integrations.
+
+**Special awards**: AI-native: **ya** · Regional: **Malaysia (Asia-Pacific)** · Quantum Campus: **TIDAK**.

@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- SOURCE (index.tmpl). index.html is generated: python3 -P -E ~/hackathon/pakej video bina ~/ikrar.
+     Every screen is a capture of the live site (assets/shots/, video/tangkap.mjs); numbers come from evidence/testnet.json and the test gate. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+
+:root { --aksen: #e8c547; --dakwat: #f4f1ea; --fon-mono: ui-monospace, monospace; --fon-paparan: system-ui, sans-serif; --fon-teks: system-ui, sans-serif; --garis: rgba(244,241,234,.22); --latar: #0f1216; --lembut: rgba(244,241,234,.68); }
+</style>
+    <style>
+      @font-face { font-family: 'Archivo'; src: url(assets/fonts/archivo-latin.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+      :root { --bg: #eef1f4; --ink: #1c2733; --muted: #5b6776; --panel: #24456b; --sun: #e8b931; --refuse: #b23a48; --line: #d3dae2; --f: 'Archivo', sans-serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--f); }
+      .scene { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+      .big { font: 780 118px/1.02 var(--f); font-stretch: 76%; letter-spacing: -0.01em; }
+      .mid { font: 720 72px/1.08 var(--f); font-stretch: 78%; }
+      .note { font: 500 34px/1.4 var(--f); color: var(--muted); }
+      .pad { position: absolute; left: 150px; right: 150px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+      .frame { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 30px 90px rgba(28,39,51,.16); }
+      .frame img { display: block; width: 100%; }
+      .side { position: absolute; left: 120px; top: 300px; width: 560px; }
+      .row { display: flex; align-items: center; gap: 28px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 22px; font: 650 44px/1.1 var(--f); font-stretch: 85%; }
+      .row b { width: 70px; height: 70px; border-radius: 50%; background: var(--sun); color: #2b2100; display: grid; place-items: center; font-size: 34px; flex: none; }
+      .row span { color: var(--muted); font-weight: 500; font-size: 34px; margin-left: auto; }
+      .chip { display: inline-block; background: var(--panel); color: #f3f6fa; border-radius: 14px; padding: 16px 26px; font: 600 38px/1 var(--f); margin-right: 18px; }
+      .term { position: absolute; left: 150px; right: 150px; top: 150px; bottom: 210px; background: #16202b; color: #dfe6ee; border-radius: 22px; padding: 40px 50px; font: 500 30px/1.55 ui-monospace, 'DejaVu Sans Mono', monospace; white-space: pre; }
+      .term .ok { color: #7fdca4; } .term .pr { color: var(--sun); }
+      .refused { color: var(--refuse); }
+      .cap { position: absolute; left: 0; right: 0; top: 968px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 600 36px/1.3 var(--f); color: #fff; background: rgba(28,39,51,.88); padding: 10px 28px; border-radius: 14px; max-width: 1600px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="76" data-width="1920" data-height="1080">
+      <div id="s1" class="clip scene" data-start="0" data-duration="4.9" data-track-index="1" data-track-kind="graphics">
+        <div class="pad"><div id="s1t" class="big">Paid up front.<br>Panels? Nobody knows yet.</div></div>
+      </div>
+      <div id="s2" class="clip scene" data-start="4.9" data-duration="6.1" data-track-index="1" data-track-kind="graphics">
+        <div id="s2f" class="frame" style="left:160px;top:60px;width:1600px"><img src="assets/shots/hero.png" alt=""></div>
+      </div>
+      <div id="s3" class="clip scene" data-start="11.0" data-duration="13.2" data-track-index="1" data-track-kind="graphics">
+        <div class="pad">
+          <div id="r1" class="row"><b>1</b>M1 installed<span>signed by the installer · 30%</span></div>
+          <div id="r2" class="row"><b>2</b>M2 commissioned<span>signed by the homeowner · 20%</span></div>
+          <div id="r3" class="row"><b>3</b>M3 meter reading reaches the target<span>signed by the meter · the rest</span></div>
+          <div id="chips" style="margin-top:30px"><span class="chip">ML-DSA-87</span><span class="chip">pqcKeyStatus 0x…0a02</span><span class="chip">pqcVerify 0x…0a01</span></div>
+        </div>
+      </div>
+      <div id="s4" class="clip scene" data-start="24.2" data-duration="7.9" data-track-index="1" data-track-kind="graphics">
+        <div class="side"><div class="mid">Job 0: released</div><p class="note" style="margin-top:24px">5,040 Wh against a 5,000 Wh target. Every row is a testnet transaction.</p></div>
+        <div id="s4f" class="frame" style="left:760px;top:70px;width:900px"><img src="assets/shots/job-release.png" alt=""></div>
+      </div>
+      <div id="s5" class="clip scene" data-start="32.1" data-duration="5.8" data-track-index="1" data-track-kind="graphics">
+        <div class="side"><div class="mid">Job 1: refunded</div><p class="note" style="margin-top:24px">The deadline passed with no production. 1.4 QOR went back.</p></div>
+        <div id="s5f" class="frame" style="left:760px;top:70px;width:900px"><img src="assets/shots/job-refund.png" alt=""></div>
+      </div>
+      <div id="s6" class="clip scene" data-start="37.9" data-duration="9.0" data-track-index="1" data-track-kind="graphics">
+        <div id="s6f" class="frame" style="left:110px;top:90px;width:1700px"><img src="assets/shots/cheat.png" alt=""></div>
+      </div>
+      <div id="s7" class="clip scene" data-start="46.9" data-duration="9.1" data-track-index="1" data-track-kind="graphics">
+        <div id="s7f" class="frame" style="left:150px;top:80px;width:560px"><img src="assets/shots/window.png" alt=""></div>
+        <div style="position:absolute;left:800px;top:250px;right:140px">
+          <div class="mid">The chain said no</div>
+          <p id="s7q" class="note refused" style="margin-top:34px;font-size:38px">“the EVM authorisation window for qor14cvw… does not admit this transaction: the window does not list 0x55121A6F…”</p>
+          <p class="note" style="margin-top:30px">A 0.01 QOR transfer outside the scope, refused before any contract ran.</p>
+        </div>
+      </div>
+      <div id="s8" class="clip scene" data-start="56.0" data-duration="6.4" data-track-index="1" data-track-kind="graphics">
+        <div class="term"><span class="pr">$</span> bash scripts/gerbang-ujian.sh
+== forge test (unit, fuzz, invariant)
+<span class="ok">[PASS]</span> testFuzz_paidPlusRefundedEqualsDeposit (runs: 512)
+<span class="ok">[PASS]</span> test_replayedSignatureIsRefused()
+<span class="ok">[PASS]</span> invariant_conservation
+<span class="ok">[PASS]</span> invariant_forgedNeverAccepted
+<span class="ok">[PASS]</span> invariant_perJob
+29 tests passed, 0 failed, 0 skipped
+<span class="ok">gate: OK</span></div>
+      </div>
+      <div id="s9" class="clip scene" data-start="62.4" data-duration="7.4" data-track-index="1" data-track-kind="graphics">
+        <div class="pad"><div id="s9n" class="big" style="font-size:260px;color:var(--panel)">82</div><div class="mid" style="margin-top:20px">QCAI stage 1 security score</div><p class="note" style="margin-top:20px">5 findings, each answered in docs/AUDIT.md with a test or a reason.</p></div>
+      </div>
+      <div id="s10" class="clip scene" data-start="69.8" data-duration="6.2" data-track-index="1" data-track-kind="graphics">
+        <div class="pad">
+          <div id="s10t" class="big" style="color:var(--panel)">Ikrar</div>
+          <div class="mid" style="margin-top:24px;max-width:1500px">Pay the solar installer only when the panels produce.</div>
+          <div id="s10u" style="margin-top:44px;font:650 52px/1 var(--f);color:var(--ink)">ikrar.sasateguh.com</div>
+          <p class="note" style="position:absolute;bottom:150px;font-size:26px">Narration: AI clone of the author&#x27;s own voice (ElevenLabs). Every screen is the live site on the QoreChain testnet.</p>
+        </div>
+      </div>
+      <div id="captions" data-track-kind="captions">
+        <div id="cap-buka-0" class="clip cap" data-start="0.25" data-duration="1.55" data-track-index="30"><span>A solar installer is paid up front,</span></div>
+        <div id="cap-buka-1" class="clip cap" data-start="1.81" data-duration="3.14" data-track-index="30"><span>before anyone knows if the panels produce.</span></div>
+        <div id="cap-apa-0" class="clip cap" data-start="4.95" data-duration="2.19" data-track-index="30"><span>Ikrar holds the homeowner's deposit in a</span></div>
+        <div id="cap-apa-1" class="clip cap" data-start="7.15" data-duration="2.01" data-track-index="30"><span>contract on the QoreChain testnet,</span></div>
+        <div id="cap-apa-2" class="clip cap" data-start="9.17" data-duration="1.84" data-track-index="30"><span>and pays it in three steps.</span></div>
+        <div id="cap-langkah-0" class="clip cap" data-start="11.05" data-duration="1.89" data-track-index="30"><span>The installer signs M1.</span></div>
+        <div id="cap-langkah-1" class="clip cap" data-start="12.95" data-duration="2.38" data-track-index="30"><span>The homeowner signs M2.</span></div>
+        <div id="cap-langkah-2" class="clip cap" data-start="15.34" data-duration="3.02" data-track-index="30"><span>The meter signs a reading for M3.</span></div>
+        <div id="cap-langkah-3" class="clip cap" data-start="18.37" data-duration="3.20" data-track-index="30"><span>Every signature is ML-DSA-87,</span></div>
+        <div id="cap-langkah-4" class="clip cap" data-start="21.58" data-duration="2.57" data-track-index="30"><span>checked on chain by pqcVerify.</span></div>
+        <div id="cap-jalan-0" class="clip cap" data-start="24.25" data-duration="1.69" data-track-index="30"><span>This job ran on the testnet.</span></div>
+        <div id="cap-jalan-1" class="clip cap" data-start="25.95" data-duration="2.03" data-track-index="30"><span>The meter reached 5,040 watt-hours,</span></div>
+        <div id="cap-jalan-2" class="clip cap" data-start="27.99" data-duration="1.83" data-track-index="30"><span>above the 5,000 target,</span></div>
+        <div id="cap-jalan-3" class="clip cap" data-start="29.83" data-duration="2.32" data-track-index="30"><span>and the rest was released.</span></div>
+        <div id="cap-pulang-0" class="clip cap" data-start="32.25" data-duration="1.95" data-track-index="30"><span>This one missed its deadline.</span></div>
+        <div id="cap-pulang-1" class="clip cap" data-start="34.21" data-duration="0.81" data-track-index="30"><span>Anyone could close it,</span></div>
+        <div id="cap-pulang-2" class="clip cap" data-start="35.03" data-duration="1.58" data-track-index="30"><span>and 1.4 QOR went back to the</span></div>
+        <div id="cap-pulang-3" class="clip cap" data-start="36.62" data-duration="1.21" data-track-index="30"><span>homeowner.</span></div>
+        <div id="cap-tipu-0" class="clip cap" data-start="37.95" data-duration="0.60" data-track-index="30"><span>Now try to cheat it.</span></div>
+        <div id="cap-tipu-1" class="clip cap" data-start="38.55" data-duration="2.16" data-track-index="30"><span>A forged meter signature: BadSignature.</span></div>
+        <div id="cap-tipu-2" class="clip cap" data-start="40.72" data-duration="1.91" data-track-index="30"><span>A replayed one: BadSignature.</span></div>
+        <div id="cap-tipu-3" class="clip cap" data-start="42.64" data-duration="4.25" data-track-index="30"><span>An installer with no post-quantum key: NotQuantumReady.</span></div>
+        <div id="cap-tetingkap-0" class="clip cap" data-start="46.95" data-duration="1.91" data-track-index="30"><span>Every call goes through a scoped EVM</span></div>
+        <div id="cap-tetingkap-1" class="clip cap" data-start="48.87" data-duration="1.07" data-track-index="30"><span>window: one target,</span></div>
+        <div id="cap-tetingkap-2" class="clip cap" data-start="49.95" data-duration="1.44" data-track-index="30"><span>a transaction count,</span></div>
+        <div id="cap-tetingkap-3" class="clip cap" data-start="51.40" data-duration="0.98" data-track-index="30"><span>a value cap.</span></div>
+        <div id="cap-tetingkap-4" class="clip cap" data-start="52.39" data-duration="2.07" data-track-index="30"><span>The chain refused a transfer to any</span></div>
+        <div id="cap-tetingkap-5" class="clip cap" data-start="54.47" data-duration="1.50" data-track-index="30"><span>other address.</span></div>
+        <div id="cap-ujian-0" class="clip cap" data-start="56.05" data-duration="2.50" data-track-index="30"><span>Foundry unit, fuzz and invariant tests check</span></div>
+        <div id="cap-ujian-1" class="clip cap" data-start="58.56" data-duration="1.28" data-track-index="30"><span>that nothing pays twice,</span></div>
+        <div id="cap-ujian-2" class="clip cap" data-start="59.85" data-duration="2.50" data-track-index="30"><span>and payouts never exceed the deposit.</span></div>
+        <div id="cap-had-0" class="clip cap" data-start="62.45" data-duration="2.04" data-track-index="30"><span>The QoreChain AI audit scored it 82.</span></div>
+        <div id="cap-had-1" class="clip cap" data-start="64.50" data-duration="3.09" data-track-index="30"><span>Each of its five findings is answered</span></div>
+        <div id="cap-had-2" class="clip cap" data-start="67.60" data-duration="1.95" data-track-index="30"><span>with a test or a reason.</span></div>
+      </div>
+      <audio id="vo-buka" class="clip" src="work/suara/buka.mp3" data-start="0.30" data-duration="4.44" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-apa" class="clip" src="work/suara/apa.mp3" data-start="5.00" data-duration="5.80" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-langkah" class="clip" src="work/suara/langkah.mp3" data-start="11.10" data-duration="12.83" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-jalan" class="clip" src="work/suara/jalan.mp3" data-start="24.30" data-duration="7.63" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-pulang" class="clip" src="work/suara/pulang.mp3" data-start="32.30" data-duration="5.33" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-tipu" class="clip" src="work/suara/tipu.mp3" data-start="38.00" data-duration="8.67" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-tetingkap" class="clip" src="work/suara/tetingkap.mp3" data-start="47.00" data-duration="8.75" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-ujian" class="clip" src="work/suara/ujian.mp3" data-start="56.10" data-duration="6.03" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-had" class="clip" src="work/suara/had.mp3" data-start="62.50" data-duration="7.00" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-tutup" class="clip" src="work/suara/tutup.mp3" data-start="69.90" data-duration="4.44" data-volume="1" data-track-index="20"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s1t", { y: 20 }, { y: 0, duration: 0.6, ease: "expo.out" }, 0);
+      tl.fromTo("#s2f", { scale: 1 }, { scale: 1.06, duration: 6, ease: "none", transformOrigin: "70% 30%" }, 4.9);
+      tl.fromTo("#r1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, 11.1);
+      tl.fromTo("#r2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, 13.0);
+      tl.fromTo("#r3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, 15.2);
+      tl.fromTo("#chips", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 18.6);
+      tl.fromTo("#s4f", { y: 40 }, { y: -40, duration: 7.9, ease: "none" }, 24.2);
+      tl.fromTo("#s6f", { scale: 1 }, { scale: 1.04, duration: 9, ease: "none", transformOrigin: "20% 30%" }, 37.9);
+      tl.fromTo("#s7q", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 50.5);
+      tl.fromTo("#s9n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 62.5);
+      tl.fromTo("#s10t", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 69.9);
+      tl.fromTo("#s10u", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 70.6);
+      document.querySelectorAll(".cap span").forEach((s) => {
+        const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "power2.in" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

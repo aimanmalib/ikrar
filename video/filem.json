@@ -1,15 +1,25 @@
 {
- "_nota": "Nilai filem (kaedah v2) yang boleh diubah tanpa sentuh kod: tempoh, masa mula setiap baris suara (saat), had sari kata, teks {{kunci}} templat. Lepas ubah: python3 -P -E ~/hackathon/pakej video bina <repo>",
- "tempoh": 8,
- "sari": {"maks_perkataan": 6, "tanpa": ["tutup"]},
+ "_nota": "Nilai filem Ikrar: masa mula setiap baris suara (saat, dari tempoh mp3 vp), had sari kata, teks {{kunci}}. Lepas ubah: python3 -P -E ~/hackathon/pakej video bina ~/ikrar",
+ "tempoh": 76,
+ "sari": {"maks_perkataan": 7, "tanpa": ["tutup"]},
  "suara": [
-  {"id": "buka", "mula": 0.4},
-  {"id": "tutup", "mula": 4.4}
+  {"id": "buka", "mula": 0.3},
+  {"id": "apa", "mula": 5.0},
+  {"id": "langkah", "mula": 11.1},
+  {"id": "jalan", "mula": 24.3},
+  {"id": "pulang", "mula": 32.3},
+  {"id": "tipu", "mula": 38.0},
+  {"id": "tetingkap", "mula": 47.0},
+  {"id": "ujian", "mula": 56.1},
+  {"id": "had", "mula": 62.5},
+  {"id": "tutup", "mula": 69.9}
  ],
  "teks": {
-  "tajuk": "Product name",
-  "slogan": "One sentence a judge remembers.",
-  "url": "product.sasateguh.com",
-  "label_ai": "Voice: AI clone of the author's own voice."
+  "tajuk": "Ikrar",
+  "slogan": "Pay the solar installer only when the panels produce.",
+  "url": "ikrar.sasateguh.com",
+  "label_ai": "Narration: AI clone of the author's own voice (ElevenLabs). Every screen is the live site on the QoreChain testnet.",
+  "kontrak": "0x333d…a607",
+  "window_err": "the EVM authorisation window for qor14cvw… does not admit this transaction: the window does not list 0x55121A6F…"
  }
 }
